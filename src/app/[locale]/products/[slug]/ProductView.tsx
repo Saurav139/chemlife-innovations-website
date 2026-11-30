@@ -67,9 +67,6 @@ export default function ProductView({ index, children }: { index: number; childr
                 <a href={emailHref} className="inline-flex items-center justify-center gap-2 min-h-12 px-7 rounded-full bg-brand-orange-aa hover:bg-brand-orange-aa-hover text-white font-semibold transition-colors">
                   {t.enquire} {product.name}
                 </a>
-                <Link href={href("/contact?type=nutritionist")} className="inline-flex items-center justify-center min-h-12 px-7 rounded-full border-2 border-white/80 text-white font-semibold hover:bg-white hover:text-brand-navy transition-colors">
-                  {all.home.talkToNutritionist}
-                </Link>
               </div>
             </div>
             <div className="lg:col-span-6">
