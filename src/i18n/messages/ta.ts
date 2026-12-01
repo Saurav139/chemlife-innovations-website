@@ -418,6 +418,7 @@ const ta: Messages = {
     // The product page's own headings and labels (src/app/[locale]/products/[slug]). {name} is the product's name.
     page: {
       requestSheet: "தரவுத் தாளைக் கேளுங்கள்",
+      download: "TDS, SDS பதிவிறக்குங்கள்",
       category: "பிரிவு",
       overview: "மேலோட்டம்",
       purposeTitle: "{name} எதற்காக",
@@ -460,6 +461,8 @@ const ta: Messages = {
       faqMade: "{name} எங்கு தயாரிக்கப்படுகிறது?",
       faqDocuments: "{name}-இன் தொழில்நுட்பத் தரவுத் தாள், பாதுகாப்புத் தரவுத் தாளை எப்படிப் பெறுவது?",
       faqDocumentsAnswer: "{email} முகவரிக்கு எழுதுங்கள் அல்லது {phone} என்ற எண்ணில் அழையுங்கள். கேட்டால், எங்கள் தொழில்நுட்பக் குழு இரண்டு ஆவணங்களையும் அனுப்பும்.",
+      // The same question on a product whose data sheets can be downloaded from its page.
+      faqDocumentsDownload: "இந்தப் பக்கத்தில் உள்ள “TDS, SDS பதிவிறக்குங்கள்” பொத்தானைப் பயன்படுத்துங்கள். உங்கள் விவரங்களை உள்ளிட்டு, நாங்கள் அனுப்பும் 4 இலக்கக் குறியீட்டால் உங்கள் மின்னஞ்சல் முகவரியை உறுதிப்படுத்துங்கள்; இரண்டு ஆவணங்களும் PDF ஆகப் பதிவிறக்கப்படும்.",
       ctaTitle: "{name} பற்றி எங்களிடம் பேசுங்கள்",
       ctaText: "விலை, பேக் தேர்வுகள் அல்லது தரவுத் தாளைக் கேளுங்கள். நீங்கள் நேரடியாக எங்கள் தொழில்நுட்பக் குழுவையே தொடர்புகொள்கிறீர்கள்.",
       contactForm: "தொடர்புப் படிவத்தைப் பயன்படுத்துங்கள்",
@@ -1060,6 +1063,22 @@ const ta: Messages = {
     fallbackLink: "பதிவிறக்கம் தொடங்கவில்லை என்றால், {link}.",
     fallbackLinkText: "ஆவணத்தை இங்கே பதிவிறக்குங்கள்",
     close: "மூடு",
+    // The same form on a product's page, where it downloads that product's data sheets instead ({product}).
+    sheets: {
+      intro: "உங்களைப் பற்றிச் சிறிது சொல்லுங்கள், {product} தொழில்நுட்பத் தரவுத் தாள் மற்றும் பாதுகாப்புத் தரவுத் தாளைப் பதிவிறக்க 4 இலக்கக் குறியீட்டை உங்களுக்கு மின்னஞ்சல் செய்வோம்.",
+      codeText: "{email} க்கு 4 இலக்கக் குறியீட்டை அனுப்பியுள்ளோம். ஆவணங்களைப் பதிவிறக்க அதை இங்கே உள்ளிடுங்கள்.",
+      // Shown once the download has started, above a link to each document.
+      ready: "{product} இன் இரண்டு ஆவணங்களும் ஒரே ஜிப் கோப்பில் உள்ளன. ஒவ்வொன்றையும் தனியாகவும் திறக்கலாம்:",
+      fallbackLinkText: "இரண்டு ஆவணங்களையும் இங்கே பதிவிறக்குங்கள்",
+      // Shown instead of the form's own "not available" line: the files are missing on the server, or the form is off.
+      unavailable: "இந்த ஆவணங்களை இப்போது பதிவிறக்க முடியவில்லை.",
+      // The lines of the code email that differ from the dossier's. {product} is the product's name.
+      codeEmail: {
+        subject: "{code} உங்கள் ChemLife பதிவிறக்கக் குறியீடு",
+        body: "{product} தொழில்நுட்பத் தரவுத் தாள் மற்றும் பாதுகாப்புத் தரவுத் தாளைப் பதிவிறக்குவதற்கான உங்கள் குறியீடு {code}. இது {minutes} நிமிடங்களுக்குச் செல்லுபடியாகும்.",
+        ignore: "இந்த ஆவணங்களை நீங்கள் கோரவில்லை என்றால், இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம்.",
+      },
+    },
   },
 };
 

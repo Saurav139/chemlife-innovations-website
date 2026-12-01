@@ -415,6 +415,7 @@ const hi: Messages = {
     // The product page's own headings and labels (src/app/[locale]/products/[slug]). {name} is the product's name.
     page: {
       requestSheet: "डेटा शीट मँगवाएँ",
+      download: "TDS और SDS डाउनलोड करें",
       category: "श्रेणी",
       overview: "परिचय",
       purposeTitle: "{name} किसलिए है",
@@ -457,6 +458,8 @@ const hi: Messages = {
       faqMade: "{name} कहाँ बनता है?",
       faqDocuments: "{name} की तकनीकी डेटा शीट और सुरक्षा डेटा शीट कैसे मिलेगी?",
       faqDocumentsAnswer: "{email} पर लिखें या {phone} पर कॉल करें। माँगने पर हमारी तकनीकी टीम दोनों दस्तावेज़ भेज देती है।",
+      // The same question on a product whose data sheets can be downloaded from its page.
+      faqDocumentsDownload: "इस पेज पर “TDS और SDS डाउनलोड करें” बटन दबाएँ। अपनी जानकारी भरें, हमारे भेजे 4 अंकों के कोड से अपना ईमेल पता पुष्ट करें, और दोनों दस्तावेज़ PDF के रूप में डाउनलोड हो जाएँगे।",
       ctaTitle: "{name} के बारे में हमसे बात करें",
       ctaText: "कीमत, पैक के विकल्प या डेटा शीट के बारे में पूछें। आपकी बात सीधे हमारी तकनीकी टीम तक पहुँचती है।",
       contactForm: "संपर्क फ़ॉर्म भरें",
@@ -1056,6 +1059,22 @@ const hi: Messages = {
     fallbackLink: "अगर डाउनलोड शुरू नहीं हुआ, तो {link}।",
     fallbackLinkText: "डोज़ियर यहाँ से डाउनलोड करें",
     close: "बंद करें",
+    // The same form on a product's page, where it downloads that product's data sheets instead ({product}).
+    sheets: {
+      intro: "अपने बारे में थोड़ा बताएँ, हम आपको {product} की तकनीकी डेटा शीट और सुरक्षा डेटा शीट डाउनलोड करने के लिए 4 अंकों का कोड ईमेल करेंगे।",
+      codeText: "हमने {email} पर 4 अंकों का कोड भेजा है। दस्तावेज़ डाउनलोड करने के लिए उसे यहाँ डालें।",
+      // Shown once the download has started, above a link to each document.
+      ready: "{product} के दोनों दस्तावेज़ एक ज़िप फ़ाइल में हैं। आप इन्हें अलग-अलग भी खोल सकते हैं:",
+      fallbackLinkText: "दोनों दस्तावेज़ यहाँ से डाउनलोड करें",
+      // Shown instead of the form's own "not available" line: the files are missing on the server, or the form is off.
+      unavailable: "ये दस्तावेज़ अभी डाउनलोड नहीं हो सकते।",
+      // The lines of the code email that differ from the dossier's. {product} is the product's name.
+      codeEmail: {
+        subject: "{code} आपका ChemLife डाउनलोड कोड है",
+        body: "{product} की तकनीकी डेटा शीट और सुरक्षा डेटा शीट डाउनलोड करने के लिए आपका कोड {code} है। यह {minutes} मिनट तक मान्य है।",
+        ignore: "अगर आपने ये दस्तावेज़ नहीं माँगे थे, तो इस ईमेल को अनदेखा कर दें।",
+      },
+    },
   },
 };
 

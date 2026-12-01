@@ -60,3 +60,6 @@ __pycache__/
 
 # Design-review screenshots and reports (made by tooling, not part of the site)
 .taste-skill/
+
+# Product data sheets (TDS and SDS PDFs). Kept out of this public repository: see src/lib/datasheets.ts
+/datasheets/

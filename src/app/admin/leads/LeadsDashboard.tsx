@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { INQUIRY_TYPES } from "@/lib/contact";
-import { DOSSIER_INTERESTS } from "@/lib/dossier";
+import { DOSSIER_INTERESTS, sheetsInterest } from "@/lib/dossier";
 import {
   NO_FILTERS, NOTE_LIMIT, contactCsv, dossierCsv, filterLeads, leadType, localTime,
   type ContactLead, type DossierLead, type Lead, type LeadFilters, type LeadKind,
 } from "@/lib/leads";
+import { PRODUCT_DATA } from "@/lib/productData";
 
 // The leads dashboard: every contact form message and technical dossier download, newest first. The team ticks
 // what they've dealt with, keeps a note, replies by email, exports a list as CSV, and deletes spam or tests.
@@ -18,7 +19,8 @@ interface Data {
 
 const TABS: { id: LeadKind; label: string; typeLabel: string; types: readonly string[]; empty: string }[] = [
   { id: "contact", label: "Contact messages", typeLabel: "Inquiry type", types: INQUIRY_TYPES, empty: "No contact messages yet." },
-  { id: "dossier", label: "Dossier downloads", typeLabel: "Interested in", types: DOSSIER_INTERESTS, empty: "No one has downloaded the dossier yet." },
+  // The dossier, and each product's data sheets (filed under the product).
+  { id: "dossier", label: "Downloads", typeLabel: "Interested in", types: [...DOSSIER_INTERESTS, ...Object.keys(PRODUCT_DATA).map(sheetsInterest)], empty: "No one has downloaded the dossier or a data sheet yet." },
 ];
 
 const BTN = "inline-flex items-center justify-center gap-1.5 min-h-10 px-4 rounded-full text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default";

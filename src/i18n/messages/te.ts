@@ -418,6 +418,7 @@ const te: Messages = {
     // The product page's own headings and labels (src/app/[locale]/products/[slug]). {name} is the product's name.
     page: {
       requestSheet: "డేటా షీట్ కోసం అడగండి",
+      download: "TDS, SDS డౌన్‌లోడ్ చేసుకోండి",
       category: "వర్గం",
       overview: "అవలోకనం",
       purposeTitle: "{name} దేనికోసం",
@@ -460,6 +461,8 @@ const te: Messages = {
       faqMade: "{name} ఎక్కడ తయారవుతుంది?",
       faqDocuments: "{name} టెక్నికల్ డేటా షీట్, సేఫ్టీ డేటా షీట్ ఎలా పొందాలి?",
       faqDocumentsAnswer: "{email} కు రాయండి లేదా {phone} కు కాల్ చేయండి. మీరు అడిగితే మా సాంకేతిక బృందం రెండు పత్రాలనూ పంపుతుంది.",
+      // The same question on a product whose data sheets can be downloaded from its page.
+      faqDocumentsDownload: "ఈ పేజీలోని “TDS, SDS డౌన్‌లోడ్ చేసుకోండి” బటన్‌ను వాడండి. మీ వివరాలు నమోదు చేసి, మేము పంపే 4 అంకెల కోడ్‌తో మీ ఇమెయిల్ చిరునామాను నిర్ధారించండి; రెండు పత్రాలూ PDFలుగా డౌన్‌లోడ్ అవుతాయి.",
       ctaTitle: "{name} గురించి మాతో మాట్లాడండి",
       ctaText: "ధర, ప్యాక్ ఎంపికలు లేదా డేటా షీట్ కోసం అడగండి. మీరు నేరుగా మా సాంకేతిక బృందాన్నే సంప్రదిస్తారు.",
       contactForm: "సంప్రదింపు ఫారమ్ వాడండి",
@@ -1060,6 +1063,22 @@ const te: Messages = {
     fallbackLink: "డౌన్‌లోడ్ ప్రారంభం కాకపోతే, {link}.",
     fallbackLinkText: "పత్రాలను ఇక్కడ డౌన్‌లోడ్ చేసుకోండి",
     close: "మూసివేయండి",
+    // The same form on a product's page, where it downloads that product's data sheets instead ({product}).
+    sheets: {
+      intro: "మీ గురించి కొంచెం చెప్పండి, {product} టెక్నికల్ డేటా షీట్, సేఫ్టీ డేటా షీట్‌లను డౌన్‌లోడ్ చేసుకోవడానికి మీకు 4 అంకెల కోడ్‌ను ఇమెయిల్ చేస్తాం.",
+      codeText: "{email} కు 4 అంకెల కోడ్ పంపాం. పత్రాలను డౌన్‌లోడ్ చేసుకోవడానికి దాన్ని ఇక్కడ నమోదు చేయండి.",
+      // Shown once the download has started, above a link to each document.
+      ready: "{product} కు చెందిన రెండు పత్రాలూ ఒకే జిప్ ఫైల్‌లో ఉన్నాయి. ఒక్కొక్కటిగా కూడా తెరవవచ్చు:",
+      fallbackLinkText: "రెండు పత్రాలనూ ఇక్కడ డౌన్‌లోడ్ చేసుకోండి",
+      // Shown instead of the form's own "not available" line: the files are missing on the server, or the form is off.
+      unavailable: "ఈ పత్రాలను ప్రస్తుతం డౌన్‌లోడ్ చేయడం సాధ్యం కాదు.",
+      // The lines of the code email that differ from the dossier's. {product} is the product's name.
+      codeEmail: {
+        subject: "{code} మీ ChemLife డౌన్‌లోడ్ కోడ్",
+        body: "{product} టెక్నికల్ డేటా షీట్, సేఫ్టీ డేటా షీట్‌లను డౌన్‌లోడ్ చేసుకోవడానికి మీ కోడ్ {code}. ఇది {minutes} నిమిషాల పాటు పనిచేస్తుంది.",
+        ignore: "మీరు ఈ పత్రాలను అడగకపోతే, ఈ ఇమెయిల్‌ను పట్టించుకోకండి.",
+      },
+    },
   },
 };
 

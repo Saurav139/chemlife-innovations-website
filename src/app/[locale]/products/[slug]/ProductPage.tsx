@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { preload } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
+import DossierRequest from "@/components/DossierRequest";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
@@ -152,6 +153,20 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
     `TDS and SDS request: ${name}`,
     `Hi ChemLife Innovations team,\n\nPlease share the Technical Data Sheet and Safety Data Sheet for ${name}.\n\nBest regards,\n[Your Name]\n[Your Company]`,
   );
+  // The data sheets: a product that has them opens the download form (details, then a code by email, then the
+  // PDFs); the others can only ask for theirs by email.
+  const sheetsButton = (className: string, where: string, icon?: ReactNode) =>
+    data ? (
+      <DossierRequest product={name} analytics={`product_sheets_${where}`} className={`${className} cursor-pointer`}>
+        {icon}
+        {p.download}
+      </DossierRequest>
+    ) : (
+      <a href={sheetHref} className={className}>
+        {icon}
+        {p.requestSheet}
+      </a>
+    );
   const formHref = href(`/contact?message=${encodeURIComponent(named(p.formMessage))}`);
   const enquire = `${t.enquire} ${name}`;
 
@@ -289,9 +304,7 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
                   {enquire}
                   <Glyph name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </a>
-                <a href={sheetHref} className={`${button} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-cl-blue`}>
-                  {data ? d.request : p.requestSheet}
-                </a>
+                {sheetsButton(`${button} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-cl-blue`, "hero")}
               </div>
             </div>
 
@@ -600,10 +613,11 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
                       </div>
                     ))}
                   </dl>
-                  <a href={sheetHref} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-cl-blue px-5 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-cl-blue-deep">
-                    <Glyph name="document" className="h-5 w-5" />
-                    {d.request}
-                  </a>
+                  {sheetsButton(
+                    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-cl-blue px-5 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-cl-blue-deep",
+                    "specifications",
+                    <Glyph name="document" className="h-5 w-5" />,
+                  )}
                 </div>
               </Reveal>
               <Reveal className="mt-10 grid items-start gap-6 md:mt-12 lg:grid-cols-12">
@@ -743,9 +757,7 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
                   {enquire}
                   <Glyph name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </a>
-                <a href={sheetHref} className={`${button} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-cl-blue`}>
-                  {data ? d.request : p.requestSheet}
-                </a>
+                {sheetsButton(`${button} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-cl-blue`, "contact")}
               </div>
             </div>
             <ul className="divide-y divide-white/15 overflow-hidden rounded-2xl bg-white/[0.07] ring-1 ring-white/15 lg:col-span-5">

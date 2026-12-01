@@ -419,6 +419,7 @@ const en = {
     // The product page's own headings and labels (src/app/[locale]/products/[slug]). {name} is the product's name.
     page: {
       requestSheet: "Request the data sheet",
+      download: "Download the TDS and SDS",
       category: "Category",
       overview: "Overview",
       purposeTitle: "What {name} is for",
@@ -461,6 +462,8 @@ const en = {
       faqMade: "Where is {name} made?",
       faqDocuments: "How do I get the technical data sheet and safety data sheet for {name}?",
       faqDocumentsAnswer: "Write to {email} or call {phone}. Our technical team shares both documents on request.",
+      // The same question on a product whose data sheets can be downloaded from its page.
+      faqDocumentsDownload: "Use the “Download the TDS and SDS” button on this page. Enter your details, confirm your email address with the 4-digit code we send, and both documents download as PDFs.",
       ctaTitle: "Talk to us about {name}",
       ctaText: "Ask for pricing, pack options or the data sheet. You reach our technical team directly.",
       contactForm: "Use the contact form",
@@ -1081,6 +1084,22 @@ const en = {
     fallbackLink: "If it hasn't started, {link}.",
     fallbackLinkText: "download the dossier here",
     close: "Close",
+    // The same form on a product's page, where it downloads that product's data sheets instead ({product}).
+    sheets: {
+      intro: "Tell us a little about yourself and we'll email you a 4-digit code to download the {product} Technical Data Sheet and Safety Data Sheet.",
+      codeText: "We've sent a 4-digit code to {email}. Enter it here to download the documents.",
+      // Shown once the download has started, above a link to each document.
+      ready: "Both documents for {product} are in one zip file. You can also open each one:",
+      fallbackLinkText: "download both documents here",
+      // Shown instead of the form's own "not available" line: the files are missing on the server, or the form is off.
+      unavailable: "These documents can't be downloaded right now.",
+      // The lines of the code email that differ from the dossier's. {product} is the product's name.
+      codeEmail: {
+        subject: "{code} is your ChemLife download code",
+        body: "Your code to download the {product} Technical Data Sheet and Safety Data Sheet is {code}. It works for {minutes} minutes.",
+        ignore: "If you didn't ask for these documents, you can ignore this email.",
+      },
+    },
   },
 };
 

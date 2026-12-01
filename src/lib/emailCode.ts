@@ -1,7 +1,7 @@
 // The email code that confirms a visitor's address before the contact form sends their message, and before the
 // technical dossier downloads. Nothing is stored on the server: the visitor's browser keeps a signed "challenge"
 // holding their details, and only the 4-digit code emailed to them makes its signature check out.
-// For the dossier, the right code also gets the browser a signed download pass for /api/dossier/download.
+// For the dossier and a product's data sheets, the right code also gets the browser a signed download pass.
 
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { DossierRequest } from "@/lib/dossier";
@@ -122,19 +122,29 @@ export class CodeTries {
   }
 }
 
-/** A pass for /api/dossier/download, good for DOWNLOAD_MINUTES. */
-export function issueDownloadToken(secret: Buffer, now = Date.now()): string {
-  const payload = b64(JSON.stringify({ expires: now + DOWNLOAD_MINUTES * 60_000 }));
+/**
+ * A pass for a download, good for DOWNLOAD_MINUTES: the technical dossier (/api/dossier/download), or, with
+ * `product`, that product's data sheets (/api/datasheets/download). A pass for one is no use for the other.
+ */
+export function issueDownloadToken(secret: Buffer, now = Date.now(), product = ""): string {
+  const payload = b64(JSON.stringify({ expires: now + DOWNLOAD_MINUTES * 60_000, ...(product ? { product } : {}) }));
   return `${payload}.${sign(secret, "download", payload)}`;
 }
 
-export function checkDownloadToken(token: string, secret: Buffer, now = Date.now()): boolean {
+/** What a pass is for, if this server signed it and it is still in time: `product` is "" for the dossier. */
+export function readDownloadToken(token: string, secret: Buffer, now = Date.now()): { product: string } | null {
   const [payload, sig] = token.split(".");
-  if (!payload || !sig || !same(sig, sign(secret, "download", payload))) return false;
+  if (!payload || !sig || !same(sig, sign(secret, "download", payload))) return null;
   try {
-    const { expires } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return typeof expires === "number" && now <= expires;
+    const { expires, product } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (typeof expires !== "number" || now > expires) return null;
+    return { product: typeof product === "string" ? product : "" };
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** Whether a pass opens the technical dossier. */
+export function checkDownloadToken(token: string, secret: Buffer, now = Date.now()): boolean {
+  return readDownloadToken(token, secret, now)?.product === "";
 }

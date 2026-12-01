@@ -4,7 +4,8 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { emailTeam, emailVisitor } from "@/lib/teamEmail";
 import { saveDossierDownload } from "@/lib/leads-store";
 import { EMAIL_PATTERN } from "@/lib/contact";
-import { DOSSIER_INTERESTS, DOSSIER_LIMITS, type DossierErrorCode, type DossierRequest } from "@/lib/dossier";
+import { DOSSIER_INTERESTS, DOSSIER_LIMITS, sheetsInterest, type DossierErrorCode, type DossierRequest } from "@/lib/dossier";
+import { SHEET_KINDS, hasDataSheets, sheetsAvailable } from "@/lib/datasheets";
 import { CODE_MINUTES, CodeTries, dossierSecret, issueChallenge, issueDownloadToken, readChallenge } from "@/lib/emailCode";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
@@ -16,6 +17,10 @@ import { getMessages } from "@/i18n/messages";
 //            leads dashboard, and the browser gets a download pass for /api/dossier/download
 // Same protection as /api/contact (CAPTCHA, spam trap, rate limits), plus a cap on codes per address so the form
 // can't be used to flood someone's inbox, and on wrong tries per code.
+//
+// With `product` in the details, the same steps hand out that product's Technical Data Sheet and Safety Data
+// Sheet instead (the "Download the TDS and SDS" button on a product's page): the pass is for
+// /api/datasheets/download, and the request is filed under the product.
 
 const perHour = new RateLimiter(5, 3_600_000);
 const perDay = new RateLimiter(20, 86_400_000);
@@ -44,11 +49,13 @@ function parseDetails(body: Record<string, unknown>): DossierRequest | null {
     role: oneLine(text(body, "role")),
     country: oneLine(text(body, "country")),
     interest: text(body, "interest"),
+    product: text(body, "product"),
   };
   const valid =
     form.name && form.company && form.country &&
     EMAIL_PATTERN.test(form.email) &&
     (form.interest === "" || (DOSSIER_INTERESTS as readonly string[]).includes(form.interest)) &&
+    (form.product === "" || hasDataSheets(form.product!)) &&
     (Object.keys(DOSSIER_LIMITS) as (keyof typeof DOSSIER_LIMITS)[]).every((key) => form[key].length <= DOSSIER_LIMITS[key]);
   return valid ? form : null;
 }
@@ -60,8 +67,11 @@ async function sendCode(details: DossierRequest, locale: string, secret: Buffer)
   if (wait) return fail("rate_limited", 429, { retryAfter: wait });
 
   const { code, challenge } = issueChallenge(details, locale, secret);
-  const t = (await getMessages(isLocale(locale) ? locale : DEFAULT_LOCALE)).dossier.codeEmail;
-  const fill = (s: string) => s.replaceAll("{name}", details.name).replaceAll("{code}", code).replaceAll("{minutes}", String(CODE_MINUTES));
+  const dossier = (await getMessages(isLocale(locale) ? locale : DEFAULT_LOCALE)).dossier;
+  // The greeting and sign-off are the same; the lines between name the dossier, or the product's data sheets.
+  const t = details.product ? { ...dossier.codeEmail, ...dossier.sheets.codeEmail } : dossier.codeEmail;
+  const fill = (s: string) =>
+    s.replaceAll("{name}", details.name).replaceAll("{code}", code).replaceAll("{minutes}", String(CODE_MINUTES)).replaceAll("{product}", details.product ?? "");
   // Locally, without a verified Resend domain, codes can't reach a real inbox: the dev server's log shows them instead.
   if (process.env.NODE_ENV === "development") console.info(`[dossier] code for ${details.email}: ${code}`);
   const sent = await emailVisitor(
@@ -89,25 +99,32 @@ export async function POST(request: Request) {
     if (!check.ok) return fail(check.error, check.status, { left: check.left });
 
     const d = check.data.details;
+    const product = d.product ?? "";
     const lead = [
-      "New technical dossier request from chemlifeinnovations.com",
-      "The visitor confirmed their email address with a code and was given the dossier PDF.",
+      product ? `New data sheet download from chemlifeinnovations.com: ${product}` : "New technical dossier request from chemlifeinnovations.com",
+      product
+        ? `The visitor confirmed their email address with a code and was given the Technical Data Sheet and Safety Data Sheet for ${product}.`
+        : "The visitor confirmed their email address with a code and was given the dossier PDF.",
       "",
       `Name: ${d.name}`,
       `Email: ${d.email}`,
       `Company: ${d.company}`,
       `Role: ${d.role || "not given"}`,
       `Country: ${d.country}`,
-      `Interested in: ${d.interest || "not given"}`,
+      product ? `Product: ${product}` : `Interested in: ${d.interest || "not given"}`,
       "",
       `Reply to this email to answer ${d.name} directly.`,
     ].join("\n");
-    const sent = await emailTeam({ subject: `[Website] Technical dossier request: ${d.name}, ${d.company}`, text: lead, replyTo: d.email }, "dossier");
+    const subject = product ? `[Website] TDS and SDS download, ${product}: ${d.name}, ${d.company}` : `[Website] Technical dossier request: ${d.name}, ${d.company}`;
+    const sent = await emailTeam({ subject, text: lead, replyTo: d.email }, "dossier");
     if (!sent) return fail("send_failed", 502);
     check.use();
     // Kept for the leads dashboard (/admin/leads) after answering, so the database never holds up the download.
-    after(() => saveDossierDownload(d, check.data.locale));
-    return NextResponse.json({ ok: true, download: `/api/dossier/download?token=${issueDownloadToken(secret)}` });
+    after(() => saveDossierDownload(product ? { ...d, interest: sheetsInterest(product) } : d, check.data.locale));
+    if (!product) return NextResponse.json({ ok: true, download: `/api/dossier/download?token=${issueDownloadToken(secret)}` });
+    // Both sheets in one zip (a browser asks before a page's second download), and each on its own.
+    const pass = `/api/datasheets/download?token=${issueDownloadToken(secret, Date.now(), product)}`;
+    return NextResponse.json({ ok: true, download: pass, files: Object.fromEntries(SHEET_KINDS.map((kind) => [kind, `${pass}&file=${kind}`])) });
   }
 
   if (action === "resend") {
@@ -128,6 +145,8 @@ export async function POST(request: Request) {
   if (!details) return fail("invalid", 400);
   // Bots fill in every field, including one people never see. Tell them it worked and send nothing.
   if (text(body, "website") !== "") return NextResponse.json({ ok: true, challenge: "" });
+  // No code for data sheets that aren't on this server (see src/lib/datasheets.ts).
+  if (details.product && !(await sheetsAvailable(details.product))) return fail("unavailable", 503);
 
   const wait = (ip && (perHour.retryAfter(ip) || perDay.retryAfter(ip))) || siteWide.retryAfter("site");
   if (wait) return fail("rate_limited", 429, { retryAfter: wait });

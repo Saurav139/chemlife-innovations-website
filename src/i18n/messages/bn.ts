@@ -418,6 +418,7 @@ const bn: Messages = {
     // The product page's own headings and labels (src/app/[locale]/products/[slug]). {name} is the product's name.
     page: {
       requestSheet: "ডেটা শিট চেয়ে নিন",
+      download: "TDS ও SDS ডাউনলোড করুন",
       category: "শ্রেণি",
       overview: "পরিচিতি",
       purposeTitle: "{name} কী কাজে লাগে",
@@ -460,6 +461,8 @@ const bn: Messages = {
       faqMade: "{name} কোথায় তৈরি হয়?",
       faqDocuments: "{name}-এর টেকনিক্যাল ডেটা শিট ও সেফটি ডেটা শিট কীভাবে পাব?",
       faqDocumentsAnswer: "{email} ঠিকানায় লিখুন অথবা {phone} নম্বরে ফোন করুন। অনুরোধ করলে আমাদের কারিগরি দল দুটি নথিই পাঠিয়ে দেয়।",
+      // The same question on a product whose data sheets can be downloaded from its page.
+      faqDocumentsDownload: "এই পাতার “TDS ও SDS ডাউনলোড করুন” বোতামটি ব্যবহার করুন। আপনার তথ্য দিন, আমাদের পাঠানো 4 সংখ্যার কোড দিয়ে ইমেল ঠিকানা নিশ্চিত করুন, তারপর দুটি নথিই PDF হিসেবে ডাউনলোড হবে।",
       ctaTitle: "{name} নিয়ে আমাদের সঙ্গে কথা বলুন",
       ctaText: "দাম, প্যাকের বিকল্প বা ডেটা শিট নিয়ে জিজ্ঞাসা করুন। আপনার বার্তা সরাসরি আমাদের কারিগরি দলের কাছে পৌঁছায়।",
       contactForm: "যোগাযোগ ফর্ম পূরণ করুন",
@@ -1060,6 +1063,22 @@ const bn: Messages = {
     fallbackLink: "ডাউনলোড শুরু না হলে, {link}।",
     fallbackLinkText: "এখান থেকে ডসিয়ারটি ডাউনলোড করুন",
     close: "বন্ধ করুন",
+    // The same form on a product's page, where it downloads that product's data sheets instead ({product}).
+    sheets: {
+      intro: "আপনার সম্পর্কে একটু জানান, {product}-এর টেকনিক্যাল ডেটা শিট ও সেফটি ডেটা শিট ডাউনলোড করতে আমরা আপনাকে 4 সংখ্যার একটি কোড ইমেল করব।",
+      codeText: "আমরা {email} ঠিকানায় 4 সংখ্যার একটি কোড পাঠিয়েছি। নথিগুলো ডাউনলোড করতে এখানে সেটি লিখুন।",
+      // Shown once the download has started, above a link to each document.
+      ready: "{product}-এর দুটি নথিই একটি জিপ ফাইলে আছে। চাইলে আলাদাভাবেও খুলতে পারেন:",
+      fallbackLinkText: "এখান থেকে দুটি নথিই ডাউনলোড করুন",
+      // Shown instead of the form's own "not available" line: the files are missing on the server, or the form is off.
+      unavailable: "এই নথিগুলো এখন ডাউনলোড করা যাচ্ছে না।",
+      // The lines of the code email that differ from the dossier's. {product} is the product's name.
+      codeEmail: {
+        subject: "{code} আপনার ChemLife ডাউনলোড কোড",
+        body: "{product}-এর টেকনিক্যাল ডেটা শিট ও সেফটি ডেটা শিট ডাউনলোড করার জন্য আপনার কোড {code}। এটি {minutes} মিনিট পর্যন্ত কাজ করবে।",
+        ignore: "আপনি এই নথিগুলো না চেয়ে থাকলে এই ইমেলটি উপেক্ষা করুন।",
+      },
+    },
   },
 };
 

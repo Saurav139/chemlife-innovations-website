@@ -32,6 +32,10 @@ const { PRODUCT_DATA } = load('src/lib/productData.ts');
 const { DOSES, amount, rateSpan, doseLines } = load('src/lib/productDosing.ts');
 const { PLATES, TRIALS, RELATED_RESEARCH } = load('src/lib/productEvidence.ts');
 const { productFaqs, fill } = load('src/app/[locale]/products/[slug]/faq.ts');
+const sheets = load('src/lib/datasheets.ts');
+const { zip, crc32 } = load('src/lib/zip.ts');
+const codes = load('src/lib/emailCode.ts');
+const { sheetsInterest } = load('src/lib/dossier.ts');
 const { LOCALES } = load('src/i18n/config.ts');
 const messages = Object.fromEntries(LOCALES.map((locale) => [locale, load(`src/i18n/messages/${locale}.ts`).default.products]));
 const en = messages.en;
@@ -146,4 +150,66 @@ test('a product with technical data answers eight questions; one without answers
 test('placeholders are filled, and unknown ones are left alone', () => {
   assert.equal(fill('{name} acts in {count} ways', { name: 'MaxDmold', count: 5 }), 'MaxDmold acts in 5 ways');
   assert.equal(fill('{name} and {other}', { name: 'A' }), 'A and {other}');
+});
+
+// ---------- "Download the TDS and SDS" ----------
+
+test('only products with approved technical data have data sheets to download, each under a plain file name', () => {
+  assert.equal(sheets.hasDataSheets('MaxDmold Spray'), true);
+  assert.equal(sheets.hasDataSheets('SynDmold'), false);
+  assert.equal(sheets.hasDataSheets('constructor'), false);
+  assert.ok(sheets.sheetPath('MaxDmold Spray', 'tds').endsWith(path.join('datasheets', 'maxdmold-spray-tds.pdf')));
+  assert.equal(sheets.sheetDownloadName('MaxDmold Spray', 'sds'), 'MaxDmold-Spray-Safety-Data-Sheet.pdf');
+  assert.equal(sheets.sheetsZipName('MBioWiz Plus'), 'MBioWiz-Plus-TDS-and-SDS.zip');
+  // Filed under the product in the leads dashboard, within its 60-character column.
+  for (const name of Object.keys(PRODUCT_DATA)) assert.ok(sheetsInterest(name).length <= 60, name);
+});
+
+test('the data sheets are kept out of this public repository and out of public/', () => {
+  const ignored = fs.readFileSync(path.join(root, '.gitignore'), 'utf8').split('\n');
+  assert.ok(ignored.includes('/datasheets/'), 'datasheets/ must be ignored by git');
+  assert.ok(!sheets.sheetsDir().includes(`${path.sep}public${path.sep}`));
+  const stray = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).filter((file) => /-(tds|sds)\.pdf$/i.test(String(file))) : []);
+  assert.deepEqual([...stray(path.join(root, 'public')), ...stray(path.join(root, 'src'))], []);
+});
+
+test("a download pass for one product's data sheets opens nothing else", () => {
+  const secret = Buffer.from('test-secret');
+  const now = Date.now();
+  const pass = codes.issueDownloadToken(secret, now, 'MaxDmold');
+  assert.deepEqual(codes.readDownloadToken(pass, secret, now), { product: 'MaxDmold' });
+  assert.equal(codes.readDownloadToken(pass, secret, now + 31 * 60_000), null);
+  assert.equal(codes.readDownloadToken(pass, Buffer.from('other'), now), null);
+  // Not the dossier, and the dossier's pass is not for data sheets.
+  assert.equal(codes.checkDownloadToken(pass, secret, now), false);
+  assert.deepEqual(codes.readDownloadToken(codes.issueDownloadToken(secret, now), secret, now), { product: '' });
+  // The product is signed with the pass: changing it breaks the signature.
+  const [payload, sig] = pass.split('.');
+  const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload, 'base64url').toString()), product: 'CholiWiz' })).toString('base64url');
+  assert.equal(codes.readDownloadToken(`${forged}.${sig}`, secret, now), null);
+});
+
+test('both sheets travel in one zip that any unzip tool reads', () => {
+  assert.equal(crc32(Buffer.from('hello')), 0x3610a686);
+  const files = [
+    { name: 'MaxDmold-Technical-Data-Sheet.pdf', data: Buffer.from('%PDF-1.7 first') },
+    { name: 'MaxDmold-Safety-Data-Sheet.pdf', data: Buffer.from('%PDF-1.7 second, longer') },
+  ];
+  const archive = zip(files, new Date(2026, 11, 1, 10, 30, 0));
+  // The end record, then each file where the directory says it is, stored as it was.
+  const end = archive.length - 22;
+  assert.equal(archive.readUInt32LE(end), 0x06054b50);
+  assert.equal(archive.readUInt16LE(end + 10), 2);
+  let at = archive.readUInt32LE(end + 16);
+  for (const file of files) {
+    assert.equal(archive.readUInt32LE(at), 0x02014b50);
+    const nameLength = archive.readUInt16LE(at + 28);
+    assert.equal(archive.subarray(at + 46, at + 46 + nameLength).toString(), file.name);
+    assert.equal(archive.readUInt32LE(at + 16), crc32(file.data));
+    const local = archive.readUInt32LE(at + 42);
+    assert.equal(archive.readUInt32LE(local), 0x04034b50);
+    const start = local + 30 + archive.readUInt16LE(local + 26);
+    assert.deepEqual(archive.subarray(start, start + file.data.length), file.data);
+    at += 46 + nameLength;
+  }
 });

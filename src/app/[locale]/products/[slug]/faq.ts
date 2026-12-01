@@ -44,6 +44,7 @@ export function productFaqs({ name, inclusionRate, packSize, variants, data }: S
     );
   }
 
-  faqs.push({ q: ask(t.faqDocuments), a: fill(t.faqDocumentsAnswer, { email: MANUFACTURER.email, phone: MANUFACTURER.phone }) });
+  // A product with data sheets has them behind the page's download button; the others are sent on request.
+  faqs.push({ q: ask(t.faqDocuments), a: data ? t.faqDocumentsDownload : fill(t.faqDocumentsAnswer, { email: MANUFACTURER.email, phone: MANUFACTURER.phone }) });
   return faqs;
 }

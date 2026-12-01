@@ -29,7 +29,15 @@ export interface DossierRequest {
   country: string;
   /** Optional: one of DOSSIER_INTERESTS, or "" when not chosen. */
   interest: string;
+  /**
+   * Set when the same form is used on a product's page to download that product's Technical Data Sheet and
+   * Safety Data Sheet instead of the dossier (src/lib/datasheets.ts). Missing or "" for the dossier.
+   */
+  product?: string;
 }
+
+/** How a product's data sheet download is filed in the leads dashboard, in its "Interested in" column. */
+export const sheetsInterest = (product: string) => `TDS and SDS: ${product}`;
 
 /** Why /api/dossier refused a step: the same reasons as the contact form. */
 export type DossierErrorCode = ContactErrorCode;
