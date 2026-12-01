@@ -5,7 +5,7 @@ import { emailTeam, emailVisitor } from "@/lib/teamEmail";
 import { saveDossierDownload } from "@/lib/leads-store";
 import { EMAIL_PATTERN } from "@/lib/contact";
 import { DOSSIER_INTERESTS, DOSSIER_LIMITS, sheetsInterest, type DossierErrorCode, type DossierRequest } from "@/lib/dossier";
-import { SHEET_KINDS, hasDataSheets, sheetsAvailable } from "@/lib/datasheets";
+import { SHEET_KINDS, hasDataSheets, sheetsAvailable, standInsAllowed } from "@/lib/datasheets";
 import { CODE_MINUTES, CodeTries, dossierSecret, issueChallenge, issueDownloadToken, readChallenge } from "@/lib/emailCode";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
@@ -145,8 +145,9 @@ export async function POST(request: Request) {
   if (!details) return fail("invalid", 400);
   // Bots fill in every field, including one people never see. Tell them it worked and send nothing.
   if (text(body, "website") !== "") return NextResponse.json({ ok: true, challenge: "" });
-  // No code for data sheets that aren't on this server (see src/lib/datasheets.ts).
-  if (details.product && !(await sheetsAvailable(details.product))) return fail("unavailable", 503);
+  // No code for data sheets that aren't on this server. Off the live site a stand-in is handed out instead, so
+  // the download can be tried before the files are there (see src/lib/datasheets.ts).
+  if (details.product && !(await sheetsAvailable(details.product, standInsAllowed(request.headers.get("host") ?? "")))) return fail("unavailable", 503);
 
   const wait = (ip && (perHour.retryAfter(ip) || perDay.retryAfter(ip))) || siteWide.retryAfter("site");
   if (wait) return fail("rate_limited", 429, { retryAfter: wait });

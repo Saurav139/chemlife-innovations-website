@@ -1,11 +1,12 @@
 import { dossierSecret, readDownloadToken } from "@/lib/emailCode";
-import { SHEET_KINDS, hasDataSheets, readSheet, sheetDownloadName, sheetsZipName, type SheetKind } from "@/lib/datasheets";
+import { SHEET_KINDS, hasDataSheets, readSheet, sheetDownloadName, sheetsZipName, standInsAllowed, type SheetKind } from "@/lib/datasheets";
 import { zip } from "@/lib/zip";
 
 // A product's Technical Data Sheet and Safety Data Sheet, only for a visitor holding the download pass /api/dossier
 // gave them after they entered the code emailed to them. The pass names the product and works for 30 minutes.
 //   ?token=…            both sheets in one zip
 //   ?token=…&file=tds   the Technical Data Sheet alone (or file=sds, the Safety Data Sheet)
+// Off the live site, a sheet that isn't on the server yet comes as a one-page stand-in that says so.
 
 const refuse = (message: string, status: number) =>
   new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
@@ -31,12 +32,13 @@ export async function GET(request: Request) {
 
   const { product } = pass;
   const file = query.get("file");
+  const standIns = standInsAllowed(request.headers.get("host") ?? "");
   try {
     if (file && (SHEET_KINDS as readonly string[]).includes(file)) {
       const kind = file as SheetKind;
-      return send(await readSheet(product, kind), "application/pdf", sheetDownloadName(product, kind));
+      return send(await readSheet(product, kind, standIns), "application/pdf", sheetDownloadName(product, kind));
     }
-    const sheets = await Promise.all(SHEET_KINDS.map(async (kind) => ({ name: sheetDownloadName(product, kind), data: await readSheet(product, kind) })));
+    const sheets = await Promise.all(SHEET_KINDS.map(async (kind) => ({ name: sheetDownloadName(product, kind), data: await readSheet(product, kind, standIns) })));
     return send(zip(sheets), "application/zip", sheetsZipName(product));
   } catch {
     // The pass is good but the files aren't on this server (DATASHEETS_DIR).

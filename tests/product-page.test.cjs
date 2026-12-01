@@ -213,3 +213,31 @@ test('both sheets travel in one zip that any unzip tool reads', () => {
     at += 46 + nameLength;
   }
 });
+
+test('off the live site a missing sheet comes as a one-page stand-in; the live site only hands out real files', async () => {
+  assert.equal(sheets.standInsAllowed('chemlifeinnovations.com'), false);
+  assert.equal(sheets.standInsAllowed('www.chemlifeinnovations.com'), false);
+  assert.equal(sheets.standInsAllowed('staging.chemlifeinnovations.com'), true);
+  assert.equal(sheets.standInsAllowed('localhost:3000'), true);
+
+  // A folder with no sheets in it, as on a server where they haven't been uploaded.
+  const before = process.env.DATASHEETS_DIR;
+  process.env.DATASHEETS_DIR = path.join(root, 'tests', 'no-such-folder');
+  try {
+    assert.equal(await sheets.sheetsAvailable('MaxDmold'), false);
+    assert.equal(await sheets.sheetsAvailable('MaxDmold', true), true);
+    assert.equal(await sheets.sheetsAvailable('SynDmold', true), false);
+    await assert.rejects(sheets.readSheet('MaxDmold', 'tds'));
+    const pdf = (await sheets.readSheet('MaxDmold Spray', 'sds', true)).toString('latin1');
+    assert.ok(pdf.startsWith('%PDF-1.4'));
+    assert.ok(pdf.includes('PLACEHOLDER') && pdf.includes('MaxDmold Spray: Safety Data Sheet'));
+    // A reader finds the page through the table at the end: it must be where the file says it is.
+    const table = Number(pdf.match(/startxref\n(\d+)\n%%EOF/)[1]);
+    assert.equal(pdf.slice(table, table + 4), 'xref');
+    const first = Number(pdf.slice(table).split('\n')[3].slice(0, 10));
+    assert.equal(pdf.slice(first, first + 7), '1 0 obj');
+  } finally {
+    if (before === undefined) delete process.env.DATASHEETS_DIR;
+    else process.env.DATASHEETS_DIR = before;
+  }
+});
