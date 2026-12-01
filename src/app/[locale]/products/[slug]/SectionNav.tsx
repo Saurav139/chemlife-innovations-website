@@ -2,17 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// The bar that follows the visitor down a product page: the page's parts with the one being read marked, how
-// far through the page they are, and the enquiry button always in reach. It sits under the site header from
-// tablet width up; on a phone the two together would take a third of the screen, so there it stays in place.
+// The bar that follows the visitor down a product page: the page's parts with the one being read marked, and,
+// once the page's own enquiry button has scrolled away, an enquiry button that stays in reach. It sits under
+// the site header from tablet width up; on a phone the two together would take a third of the screen, so
+// there it stays in place.
 
-/** Where a section counts as "being read": just under the 128px header and this bar. */
-const READING_LINE = 128 + 56 + 48;
+/** The site header's height: the bar stops under it. */
+const HEADER = 128;
+/** Where a section counts as "being read": just under the header and this bar. */
+const READING_LINE = HEADER + 56 + 48;
 
 export default function SectionNav({ label, sections, cta }: { label: string; sections: { id: string; label: string }[]; cta: { href: string; label: string } }) {
   const [active, setActive] = useState(sections[0].id);
+  // Whether the bar has reached the header and is following the visitor: the top of the page, with its own
+  // enquiry button, is out of sight by then.
+  const [following, setFollowing] = useState(false);
+  const nav = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLAnchorElement>(null);
   // The enquiry button gives way when the links need its room (long words, as in Tamil, or a narrow window).
@@ -49,15 +55,7 @@ export default function SectionNav({ label, sections, cta }: { label: string; se
         if (el && el.getBoundingClientRect().top <= READING_LINE) current = section.id;
       }
       setActive(current);
-      // How far the reading line has travelled from the first section's top to the last one's end.
-      const first = document.getElementById(sections[0].id);
-      const last = document.getElementById(sections[sections.length - 1].id);
-      if (first && last && bar.current) {
-        const start = first.getBoundingClientRect().top - READING_LINE;
-        const end = last.getBoundingClientRect().bottom - READING_LINE;
-        const done = end === start ? 0 : Math.min(1, Math.max(0, -start / (end - start)));
-        bar.current.style.transform = `scaleX(${done})`;
-      }
+      if (nav.current) setFollowing(nav.current.getBoundingClientRect().top <= HEADER + 1);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -81,7 +79,7 @@ export default function SectionNav({ label, sections, cta }: { label: string; se
   }, [active]);
 
   return (
-    <nav aria-label={label} className="relative z-30 border-b border-cl-charcoal/10 bg-white/95 backdrop-blur-sm md:sticky md:top-32">
+    <nav ref={nav} aria-label={label} className="relative z-30 border-b border-cl-charcoal/10 bg-white/95 backdrop-blur-sm md:sticky md:top-32">
       <div ref={row} className="mx-auto flex max-w-[1200px] items-center gap-6 px-6">
         {/* Links that still don't fit scroll sideways; the fading edge shows there are more. */}
         <ul ref={list} className="relative flex flex-1 gap-x-7 overflow-x-auto overflow-y-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [scrollbar-width:none] lg:gap-x-8">
@@ -97,16 +95,15 @@ export default function SectionNav({ label, sections, cta }: { label: string; se
             </li>
           ))}
         </ul>
+        {/* Keeps its place while hidden, so the links don't move when it fades in. Hidden, it can't be clicked or tabbed to. */}
         <a
           ref={button}
           href={cta.href}
-          className={`hidden min-h-10 flex-shrink-0 items-center justify-center rounded-full bg-cl-orange-aa px-5 text-sm font-semibold text-white transition-colors hover:bg-cl-orange-aa-hover ${roomy ? "lg:inline-flex" : ""}`}
+          className={`hidden min-h-10 flex-shrink-0 items-center justify-center rounded-full bg-cl-orange-aa px-5 text-sm font-semibold text-white transition-[opacity,transform,visibility,background-color] duration-300 hover:bg-cl-orange-aa-hover motion-reduce:transition-none ${roomy ? "lg:inline-flex" : ""} ${following ? "" : "invisible translate-y-1 opacity-0"}`}
         >
           {cta.label}
         </a>
       </div>
-      {/* Reading progress: the one orange line on the bar. */}
-      <span ref={bar} aria-hidden="true" style={{ transform: "scaleX(0)" }} className="absolute inset-x-0 -bottom-px hidden h-0.5 origin-left bg-cl-orange md:block" />
     </nav>
   );
 }
