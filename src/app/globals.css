@@ -47,6 +47,25 @@
   --color-light-orange: #ffffff;
   --color-process-bg: #305280;
 
+  /* The palette in the ChemLife Innovations Brand Guidelines 1.0 (section 4.2), used by the product pages:
+     blue leads, orange is the accent (about a tenth of any screen), green is for certification only. */
+  --color-cl-blue: #13447c;
+  --color-cl-blue-deep: #0a2748; /* a shade of the blue: the evidence band, where orange bars reach 4:1 */
+  --color-cl-blue-tint: #e8eef5; /* the blue at a tenth, on white */
+  --color-cl-orange: #e65300; /* rules, bars and large figures */
+  --color-cl-orange-aa: #c44700; /* the same orange, darkened until white text on it reaches 4.5:1 */
+  --color-cl-orange-aa-hover: #a63c00;
+  --color-cl-green: #2e7d4f;
+  --color-cl-charcoal: #2b2b2b;
+  --color-cl-neutral: #f4f5f1;
+  /* Headings there: Montserrat, the guidelines' web stand-in for Galaxy / Rabelo. Indian scripts fall through
+     to the Noto fonts. */
+  --font-display:
+    var(--font-montserrat), var(--font-noto-kannada),
+    var(--font-noto-devanagari), var(--font-noto-bengali),
+    var(--font-noto-telugu), var(--font-noto-tamil), Calibri, system-ui,
+    sans-serif;
+
   /* Maven Pro first; the Noto fonts supply the Indian-script letters it doesn't have (Marathi uses Devanagari). */
   /* `font-sans` (used by the chat pages and pop-up) is the site font too, not the browser's default. */
   --font-sans:

@@ -509,6 +509,15 @@ export const SAFETY = {
 /** Where every product is made, as each Technical Data Sheet states. */
 export const FACILITY = "FAMI-QS-certified facility";
 
+/** The manufacturer's details that close every Technical Data Sheet. */
+export const MANUFACTURER = {
+  name: "Chemlife Innovations Pvt. Ltd.",
+  address: "Plot No. 18, 3rd Phase, Obadenahalli Industrial Area, Doddaballapura 561203, Bengaluru Rural District, Karnataka, India",
+  email: "innovate@chemlifeinnovations.com",
+  phone: "+91 95358 62570",
+  tel: "+919535862570",
+} as const;
+
 /** The quality paragraph that closes every Technical Data Sheet. */
 export const qualityAssurance = (name: string) =>
   `${name} is manufactured in a FAMI-QS-certified facility using carefully selected raw materials and stringent quality management systems to ensure consistent product performance and batch-to-batch uniformity. Each production batch undergoes comprehensive quality control testing, including identity verification, physical characterization, and compliance with defined manufacturing specifications prior to release.`;

@@ -5,9 +5,9 @@ import { getMessages } from "@/i18n/messages";
 import { PRODUCTS, productPath, slugify } from "@/lib/catalog";
 import { PRODUCT_DATA } from "@/lib/productData";
 import { pageMetadata } from "@/lib/seo";
-import { jsonLd, productBreadcrumbs } from "@/lib/structuredData";
-import ProductView from "./ProductView";
-import TechnicalData from "./TechnicalData";
+import { jsonLd, productBreadcrumbs, productData, productQuestions } from "@/lib/structuredData";
+import { productFaqs } from "./faq";
+import ProductPage from "./ProductPage";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -36,19 +36,28 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   });
 }
 
-export default async function ProductPage({ params }: { params: Params }) {
+export default async function Page({ params }: { params: Params }) {
   const { locale, slug } = await params;
   const lang = isLocale(locale) ? locale : DEFAULT_LOCALE;
   const index = productIndex(slug);
   if (index < 0) notFound();
   const product = PRODUCTS[index];
   const messages = await getMessages(lang);
-  const crumbs = productBreadcrumbs(lang, messages, { name: product.name, path: productPath(product.name) });
-  const data = PRODUCT_DATA[product.name];
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />
-    <ProductView index={index}>
-      {data && <TechnicalData name={product.name} data={data} t={messages.products.data} translated={lang !== DEFAULT_LOCALE} />}
-    </ProductView>
-  </>;
+  const text = messages.products.items[index];
+  const path = productPath(product.name);
+  // The questions are shown on the page and described to search and answer engines from the same list.
+  const faqs = productFaqs({ name: product.name, inclusionRate: text.inclusionRate, packSize: text.packSize, variants: text.variants, data: PRODUCT_DATA[product.name] }, messages.products.page);
+  const structured = [
+    productBreadcrumbs(lang, messages, { name: product.name, path }),
+    productData(lang, messages, { name: product.name, path, category: product.category, image: product.banner }, text),
+    productQuestions(lang, faqs),
+  ];
+  return (
+    <>
+      {structured.map((data) => (
+        <script key={data["@type"]} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />
+      ))}
+      <ProductPage locale={lang} messages={messages} index={index} faqs={faqs} />
+    </>
+  );
 }

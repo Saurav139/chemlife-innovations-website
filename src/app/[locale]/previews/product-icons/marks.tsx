@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DuotoneMark, type Mark } from "../../products/[slug]/TechnicalData";
+import { DuotoneMark, type Mark } from "./TechnicalData";
 import { ICON_PATHS } from "../../products/[slug]/icons";
 import { FILL, REGULAR } from "./iconSets";
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Reveal from "@/components/Reveal";
 import type { Messages } from "@/i18n/messages/en";
-import { Icon, type IconName } from "./icons";
+import { Icon, type IconName } from "../../products/[slug]/icons";
 import { FACILITY, PURITY_LIMITS, SAFETY, qualityAssurance, type ProductData } from "@/lib/productData";
 
 type Labels = Messages["products"]["data"];

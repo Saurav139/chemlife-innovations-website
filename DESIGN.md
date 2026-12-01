@@ -132,3 +132,22 @@ Sticky header. Transparent on hero → solid white with shadow on scroll.
 - Don't use Inter, Fraunces, Playfair Display, or other reflex-reject fonts
 - Don't make it look cold/clinical/pharma — warmth is the differentiator
 - Don't default to centering everything; use asymmetric layouts intentionally
+
+## Product pages: the brand guidelines' palette
+
+The product pages (`src/app/[locale]/products/[slug]`) follow the ChemLife Innovations Brand Guidelines 1.0 (14 August 2026) rather than the palette above. Their colours and heading font are the `cl-*` and `font-display` tokens in `src/app/globals.css`.
+
+| Role | Hex | Token | Usage |
+|---|---|---|---|
+| Primary Blue | `#13447C` | `cl-blue` | Hero, headings, panels, secondary buttons. The dominant colour |
+| Primary Orange | `#E65300` | `cl-orange` | Rules, chart bars for the product, large figures. About a tenth of any screen |
+| Orange for text and buttons | `#C44700` | `cl-orange-aa` | The same orange darkened until white text on it reaches 4.5:1 |
+| Secondary Green | `#2E7D4F` | `cl-green` | Certification callouts only (FAMI-QS). Never a background |
+| Charcoal | `#2B2B2B` | `cl-charcoal` | Body text |
+| Light neutral | `#F4F5F1` | `cl-neutral` | Alternate section background |
+| Deep blue | `#0A2748` | `cl-blue-deep` | A shade of the blue for the evidence band |
+
+- Headings are Montserrat Bold, the guidelines' web stand-in for Galaxy / Rabelo. Body text stays Maven Pro.
+- Charts use blue, orange and white only.
+- Copy is in the guidelines' practitioner register: the figure first, the source named, no superlatives.
+- On these pages the header, search and chat buttons take the same blue and orange (a `:root` override in `ProductPage.tsx`), so one screen never shows two palettes.

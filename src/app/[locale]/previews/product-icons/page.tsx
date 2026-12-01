@@ -9,7 +9,7 @@ import { getMessages } from "@/i18n/messages";
 import { englishOnly } from "@/i18n/server";
 import { previewsAllowed } from "@/lib/previews";
 import { PRODUCT_DATA } from "@/lib/productData";
-import TechnicalData from "../../products/[slug]/TechnicalData";
+import TechnicalData from "./TechnicalData";
 import type { IconName } from "../../products/[slug]/icons";
 import IconStyleSwitcher from "./IconStyleSwitcher";
 import { ICON_STYLES } from "./marks";
