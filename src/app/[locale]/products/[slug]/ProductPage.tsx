@@ -13,7 +13,7 @@ import { Images } from "@/lib/assets";
 import { PRODUCTS, RESEARCH_TOPICS, productPath, researchAnchor } from "@/lib/catalog";
 import { FACILITY, MANUFACTURER, PRODUCT_DATA, PURITY_LIMITS, SAFETY, qualityAssurance } from "@/lib/productData";
 import { DOSES, doseLines, rateSpan } from "@/lib/productDosing";
-import { PLATES, RELATED_RESEARCH, TRIALS } from "@/lib/productEvidence";
+import { RELATED_RESEARCH, TRIALS } from "@/lib/productEvidence";
 import DoseCalculator from "./DoseCalculator";
 import { TrialCharts, ZoneChart } from "./EvidenceCharts";
 import { fill, type Faq } from "./faq";
@@ -470,7 +470,7 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
           </section>
         )}
 
-        {/* Evidence: the lab plates and the trial, on the dark band where the plate photographs (shot on black) sit naturally */}
+        {/* Evidence: the lab results and the trial, on the dark band */}
         {efficacy && (
           <section id="evidence" aria-labelledby="evidence-title" className={`${anchor} ${pad} bg-cl-blue-deep text-white ${onDark}`}>
             <div className={wrap}>
@@ -480,16 +480,16 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
                 </Head>
               </Reveal>
 
-              <div className="mt-12 md:mt-14">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
+              {/* In vitro: what the data sheet concludes, beside the measurements it rests on */}
+              <div className="mt-12 grid gap-x-16 gap-y-10 md:mt-14 lg:grid-cols-12">
+                <div className="lg:col-span-5">
                   <h3 className="font-display text-xl font-bold text-white md:text-2xl">{p.zoneTitle}</h3>
-                  <p className="max-w-xl text-white/80">{p.zoneHelp}</p>
+                  <p className="mt-4 text-[1.0625rem] leading-[1.65] text-white/85 md:text-lg">{efficacy.inVitroNote}</p>
                 </div>
-                <div className="mt-9">
-                  <ZoneChart rows={efficacy.inVitro} plates={PLATES[name]} plateAlt={p.plateAlt} />
+                <div className="lg:col-span-7">
+                  <ZoneChart rows={efficacy.inVitro} organism={d.organism} zone={d.zone} />
+                  <p className="mt-5 text-sm leading-relaxed text-white/70">{p.zoneHelp}</p>
                 </div>
-                <p className="mt-9 max-w-[75ch] text-[1.0625rem] leading-[1.65] text-white/85 md:text-lg">{efficacy.inVitroNote}</p>
-                {PLATES[name] && <p className="mt-3 text-sm text-white/70">{named(p.platesSource)}</p>}
               </div>
 
               {efficacy.inVivo && (
