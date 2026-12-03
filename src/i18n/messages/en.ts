@@ -271,6 +271,10 @@ const en = {
           title: "ClimateLaunchpad Regional Winner",
           description: "Regional winners for Karnataka at ClimateLaunchpad, the world's largest green business ideas competition, qualifying for the global stage with “CowStraw Laddu: More Milk, Less Methane”.",
         },
+        {
+          title: "DGEMS 2026 Select 200",
+          description: "Named among the Select 200 companies with global business potential at DGEMS 2026, the D Globalist Entrepreneur Mobility Summit presented by Forbes India.",
+        },
       ],
     },
 
