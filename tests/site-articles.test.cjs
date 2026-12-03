@@ -56,7 +56,7 @@ for (const article of SITE_ARTICLES) {
       assert.match(tag, /\bwidth="\d+" height="\d+"/, `picture ${src} has its size`);
     }
     // The plain text (for the site search) says what the page does: each paragraph of one is in the other.
-    const shown = article.html.replace(/<figure>[\s\S]*?<\/figure>/g, '').replace(/<\/?(?:strong|em|a)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const shown = article.html.replace(/<figure>[\s\S]*?<\/figure>/g, '').replace(/<\/?(?:strong|em|a)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
     for (const line of article.content.split(/\n+/).map((text) => text.replace(/^•\s*/, '').trim()).filter(Boolean)) {
       assert.ok(shown.includes(line), `in the page too: ${line.slice(0, 60)}`);
     }

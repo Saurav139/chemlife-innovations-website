@@ -216,6 +216,29 @@
   animation: ken-burns 20s ease-in-out infinite;
 }
 
+/* The homepage hero's news slide (HeroVariantA): near-black like the DGEMS media kit's own graphics, a soft light
+   behind the picture card (at the right on screens wider than tall, at the bottom on the rest), and a field of dots,
+   as on the kit's banner, that fades out towards the edges. */
+.hero-news-backdrop {
+  --light: 72% 48%;
+  background:
+    radial-gradient(60% 75% at var(--light), rgb(255 255 255 / 0.09), transparent 70%),
+    linear-gradient(115deg, #050506 0%, #0c0c0e 52%, #18181b 100%);
+}
+.hero-news-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(75% 85% at var(--light), black, transparent 80%);
+}
+@media (orientation: portrait) {
+  .hero-news-backdrop {
+    --light: 50% 78%;
+  }
+}
+
 /* Scroll-in fades (src/components/Reveal.tsx). An element is hidden only by its own script, and only while it is
    still below the screen, so nothing here can hide content when JavaScript is slow or missing. */
 [data-reveal="hidden"] {
