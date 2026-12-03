@@ -249,6 +249,8 @@ export const Images = {
     animalHusbandry: "/images/awards/animal-husbandry.png",
     birac: "/images/awards/birac.png",
     naarm: "/images/awards/naarm.png",
+    /** The Select 200's own badge, from the organisers' media kit (its brief), on a black tile */
+    dgemsSelect200: "/images/awards/dgems-2026-select-200.png",
   },
 
   /** Testimonial company logos */

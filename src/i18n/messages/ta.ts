@@ -264,6 +264,10 @@ const ta: Messages = {
           title: "ClimateLaunchpad பிராந்திய வெற்றியாளர்",
           description: "உலகின் மிகப்பெரிய பசுமை வணிக யோசனைப் போட்டியான ClimateLaunchpad-இல் கர்நாடகாவின் பிராந்திய வெற்றியாளர்கள்; “CowStraw Laddu: அதிக பால், குறைந்த மீத்தேன்” மூலம் உலகளாவிய சுற்றுக்குத் தகுதி பெற்றோம்.",
         },
+        {
+          title: "DGEMS 2026 செலக்ட் 200",
+          description: "Forbes India வழங்கும் D Globalist Entrepreneur Mobility Summit, DGEMS 2026-இல் உலகளாவிய வணிகத் திறன் கொண்ட செலக்ட் 200 நிறுவனங்களில் ஒன்றாகத் தேர்வு.",
+        },
       ],
     },
 
