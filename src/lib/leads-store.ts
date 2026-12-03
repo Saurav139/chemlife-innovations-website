@@ -2,6 +2,7 @@ import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { ContactMessage } from "@/lib/contact";
 import type { DossierRequest } from "@/lib/dossier";
 import { database, storeConfigured } from "@/lib/insights-store/db";
+import { parseResult, type LeadCheck, type LeadCheckResult } from "@/lib/leadCheck";
 import type { ContactLead, DossierLead, LeadKind } from "@/lib/leads";
 
 // Contact form messages and technical dossier downloads, kept for the leads dashboard (/admin/leads) in the same
@@ -33,8 +34,23 @@ async function createTables(pool: Pool) {
     created_at DATETIME NOT NULL,
     handled_at DATETIME NULL,
     note VARCHAR(2000) NOT NULL DEFAULT '',
+    check_status VARCHAR(10) NOT NULL DEFAULT '',
+    check_at DATETIME NULL,
+    check_error VARCHAR(300) NOT NULL DEFAULT '',
+    check_result MEDIUMTEXT NULL,
     KEY by_time (created_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  // The lead check's columns (src/lib/leadCheck.ts), for a table made before it existed.
+  const [columns] = await pool.query<RowDataPacket[]>(
+    "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'contact_messages' AND COLUMN_NAME = 'check_status'",
+  );
+  if (!columns.length) {
+    await pool.query(`ALTER TABLE contact_messages
+      ADD COLUMN check_status VARCHAR(10) NOT NULL DEFAULT '',
+      ADD COLUMN check_at DATETIME NULL,
+      ADD COLUMN check_error VARCHAR(300) NOT NULL DEFAULT '',
+      ADD COLUMN check_result MEDIUMTEXT NULL`);
+  }
   await pool.query(`CREATE TABLE IF NOT EXISTS dossier_downloads (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -55,28 +71,31 @@ const TABLE: Record<LeadKind, string> = { contact: "contact_messages", dossier: 
 /** The dashboard shows at most this many of each, newest first. */
 const LIST_LIMIT = 5000;
 
-/** Runs a save for a form, logging instead of failing: the visitor has already been answered. */
-async function quietly(what: string, save: (pool: Pool) => Promise<unknown>) {
-  if (!storeConfigured()) return;
+/** Runs a save for a form, logging instead of failing: the visitor has already been answered. Null if it wasn't saved. */
+async function quietly<T>(what: string, save: (pool: Pool) => Promise<T>): Promise<T | null> {
+  if (!storeConfigured()) return null;
   try {
-    await save(await db());
+    return await save(await db());
   } catch (error) {
     const e = error as { code?: string; message?: string };
     console.error(`[leads] Couldn't save the ${what}: ${[e.code, e.message].filter(Boolean).join(": ")}`);
+    return null;
   }
 }
 
-export function saveContactMessage(m: ContactMessage, at = new Date()): Promise<void> {
-  return quietly("contact message", (pool) =>
-    pool.execute(
+/** Saves a contact message. Its id, or null if there's no database or it couldn't be saved. */
+export function saveContactMessage(m: ContactMessage, at = new Date()): Promise<number | null> {
+  return quietly("contact message", async (pool) => {
+    const [result] = await pool.execute<ResultSetHeader>(
       "INSERT INTO contact_messages (name, email, phone, inquiry_type, subject, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       [m.name, m.email, m.phone, m.inquiryType, m.subject, m.message, at],
-    ),
-  );
+    );
+    return result.insertId;
+  });
 }
 
-export function saveDossierDownload(d: DossierRequest, locale: string, at = new Date()): Promise<void> {
-  return quietly("dossier download", (pool) =>
+export async function saveDossierDownload(d: DossierRequest, locale: string, at = new Date()): Promise<void> {
+  await quietly("dossier download", (pool) =>
     pool.execute(
       "INSERT INTO dossier_downloads (name, email, company, role, country, interest, locale, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       [d.name, d.email, d.company, d.role, d.country, d.interest, locale.slice(0, 10), at],
@@ -84,12 +103,39 @@ export function saveDossierDownload(d: DossierRequest, locale: string, at = new 
   );
 }
 
+/** Records where a contact message's lead check stands. Throws when the database can't be used. */
+export async function setLeadCheck(
+  id: number,
+  check: { status: "checking" } | { status: "done"; result: LeadCheckResult } | { status: "failed"; error: string },
+): Promise<void> {
+  const pool = await db();
+  if (check.status === "done") {
+    await pool.execute("UPDATE contact_messages SET check_status = 'done', check_at = ?, check_error = '', check_result = ? WHERE id = ?", [new Date(), JSON.stringify(check.result), id]);
+  } else {
+    // A failed re-check keeps the earlier result.
+    await pool.execute("UPDATE contact_messages SET check_status = ?, check_at = ?, check_error = ? WHERE id = ?", [
+      check.status, new Date(), check.status === "failed" ? check.error.slice(0, 300) : "", id,
+    ]);
+  }
+}
+
 const iso = (value: Date | null) => (value ? new Date(value).toISOString() : null);
+
+function leadCheck(r: RowDataPacket): LeadCheck | null {
+  if (!r.check_status) return null;
+  let result: LeadCheckResult | null = null;
+  try {
+    result = r.check_result ? parseResult(JSON.parse(r.check_result)) : null;
+  } catch {
+    // An unreadable result is treated as no result.
+  }
+  return { status: r.check_status, at: iso(r.check_at) ?? iso(r.created_at)!, error: r.check_error, result };
+}
 
 function contactLead(r: RowDataPacket): ContactLead {
   return {
     id: r.id, name: r.name, email: r.email, phone: r.phone, inquiryType: r.inquiry_type, subject: r.subject, message: r.message,
-    createdAt: iso(r.created_at)!, handledAt: iso(r.handled_at), note: r.note,
+    createdAt: iso(r.created_at)!, handledAt: iso(r.handled_at), note: r.note, check: leadCheck(r),
   };
 }
 
@@ -112,6 +158,13 @@ export async function listLeads(): Promise<{ contact: ContactLead[]; dossier: Do
   return { contact: contact.map(contactLead), dossier: dossier.map(dossierLead) };
 }
 
+/** One lead, or null if there's no such lead. */
+export async function getLead(kind: LeadKind, id: number): Promise<ContactLead | DossierLead | null> {
+  const pool = await db();
+  const [rows] = await pool.execute<RowDataPacket[]>(`SELECT * FROM ${TABLE[kind]} WHERE id = ?`, [id]);
+  return rows[0] ? toLead(kind, rows[0]) : null;
+}
+
 /** Ticks or unticks "Handled" and/or changes the note. The lead as it is now, or null if there's no such lead. */
 export async function changeLead(kind: LeadKind, id: number, changes: { handled?: boolean; note?: string }): Promise<ContactLead | DossierLead | null> {
   const pool = await db();
@@ -124,8 +177,7 @@ export async function changeLead(kind: LeadKind, id: number, changes: { handled?
     );
   }
   if (changes.note !== undefined) await pool.execute(`UPDATE ${table} SET note = ? WHERE id = ?`, [changes.note, id]);
-  const [rows] = await pool.execute<RowDataPacket[]>(`SELECT * FROM ${table} WHERE id = ?`, [id]);
-  return rows[0] ? toLead(kind, rows[0]) : null;
+  return getLead(kind, id);
 }
 
 /** Deletes a lead for good. False if there was no such lead. */

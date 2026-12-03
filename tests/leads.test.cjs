@@ -16,7 +16,9 @@ function load(file) {
     fileName: filename,
   }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', js)(require, module, module.exports);
+  // "@/lib/x" is the site's own src/lib/x.ts, loaded the same way.
+  const local = (name) => (name.startsWith('@/') ? load(`src/${name.slice(2)}.ts`) : require(name));
+  new Function('require', 'module', 'exports', js)(local, module, module.exports);
   return module.exports;
 }
 
@@ -57,6 +59,19 @@ test('CSV quotes commas, quotes and line breaks, and defuses spreadsheet formula
   assert.ok(row.includes('"Price, please"'));
   assert.ok(csv.includes('"Line 1\nSaid ""hi"""'));
   assert.ok(row.includes(',New,'));
+});
+
+test('the CSV carries the lead check, and a "no reply" draft stays out of it', () => {
+  const result = {
+    verification: 'verified', verificationNotes: '', company: 'Asha Feeds', score: 8, tier: 'warm', reason: 'Feed mill.',
+    companySummary: '', recentNews: '', talkingPoints: [], replySubject: 'Re: Samples', replyEmail: 'Hi Asha',
+  };
+  const checked = (over) => contact({ check: { status: 'done', at: at(2026, 11, 10), error: '', result: { ...result, ...over } } });
+  const [header, good, spam, unchecked] = leads.contactCsv([checked(), checked({ verification: 'spam', replyEmail: 'No reply recommended.' }), contact({ check: null })]).split('\r\n');
+  assert.ok(header.endsWith('Company,Sender check,Lead score,Lead rating,Why,Drafted reply'));
+  assert.ok(good.endsWith('Asha Feeds,Verified,8,Warm,Feed mill.,Hi Asha'));
+  assert.ok(spam.endsWith('Asha Feeds,Spam,8,Warm,Feed mill.,'));
+  assert.ok(unchecked.endsWith(',,,,,,'));
 });
 
 test('the dashboard accepts only a true/false tick and a short note', () => {

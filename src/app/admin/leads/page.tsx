@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, adminConfigured, validSession } from "@/lib/admin-auth";
 import { databaseProblem, storeConfigured } from "@/lib/insights-store/db";
+import { leadCheckConfigured } from "@/lib/leadCheckRun";
 import { listLeads } from "@/lib/leads-store";
 import AdminLogin from "../insights/AdminLogin";
 import LeadsDashboard from "./LeadsDashboard";
@@ -42,7 +43,7 @@ export default async function LeadsPage() {
   }
 
   try {
-    return <LeadsDashboard initial={await listLeads()} />;
+    return <LeadsDashboard initial={await listLeads()} checkAvailable={leadCheckConfigured()} />;
   } catch (error) {
     console.error("Leads dashboard: database error", error);
     const problem = databaseProblem(error);

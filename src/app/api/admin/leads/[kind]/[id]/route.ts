@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { databaseProblem, storeConfigured } from "@/lib/insights-store/db";
 import { LEAD_KINDS, parseLeadChanges, type LeadKind } from "@/lib/leads";
-import { changeLead, deleteLead } from "@/lib/leads-store";
+import { changeLead, deleteLead, getLead } from "@/lib/leads-store";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,19 @@ async function target(request: Request, { params }: Params): Promise<{ kind: Lea
 function failed(error: unknown) {
   console.error("Leads dashboard: database error", error);
   return Response.json({ error: `The database couldn't be used. ${databaseProblem(error).hint}` }, { status: 503 });
+}
+
+/** The entry as it is now. The dashboard asks while a lead check is running. */
+export async function GET(request: Request, context: Params) {
+  const lead = await target(request, context);
+  if (lead instanceof Response) return lead;
+  try {
+    const found = await getLead(lead.kind, lead.id);
+    if (!found) return Response.json({ error: "That entry has been deleted." }, { status: 404 });
+    return Response.json({ lead: found });
+  } catch (error) {
+    return failed(error);
+  }
 }
 
 /** Ticks or unticks "Handled", or changes the note: { handled?, note? }. */

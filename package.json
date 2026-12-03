@@ -13,6 +13,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@pinecone-database/pinecone": "^8.2.0",
     "mysql2": "^3.24.6",
     "next": "^16.4.6",

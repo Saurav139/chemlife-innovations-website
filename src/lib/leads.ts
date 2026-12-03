@@ -1,5 +1,6 @@
 import type { ContactMessage } from "@/lib/contact";
 import type { DossierRequest } from "@/lib/dossier";
+import { TIER_LABEL, VERIFICATION_LABEL, replyAdvised, type LeadCheck } from "@/lib/leadCheck";
 
 // The leads dashboard (/admin/leads): contact form messages and technical dossier downloads, as saved by
 // src/lib/leads-store.ts. Shared by the dashboard and its API routes; nothing here touches the database.
@@ -17,7 +18,8 @@ interface LeadState {
   note: string;
 }
 
-export type ContactLead = ContactMessage & LeadState;
+/** `check` is the lead check (src/lib/leadCheck.ts), or null if the message was never checked. */
+export type ContactLead = ContactMessage & LeadState & { check: LeadCheck | null };
 /** `email` is the address the visitor confirmed with the emailed code. `locale` is the site language they used. */
 export type DossierLead = DossierRequest & LeadState & { locale: string };
 export type Lead = ContactLead | DossierLead;
@@ -64,7 +66,7 @@ export function leadType(lead: Lead): string {
 
 function searchable(lead: Lead): string {
   const fields = "inquiryType" in lead
-    ? [lead.name, lead.email, lead.phone, lead.inquiryType, lead.subject, lead.message, lead.note]
+    ? [lead.name, lead.email, lead.phone, lead.inquiryType, lead.subject, lead.message, lead.note, lead.check?.result?.company ?? ""]
     : [lead.name, lead.email, lead.company, lead.role, lead.country, lead.interest, lead.note];
   return fold(fields.join("\n"));
 }
@@ -121,8 +123,14 @@ const status = (lead: Lead) => (lead.handledAt ? "Handled" : "New");
 
 export function contactCsv(leads: ContactLead[]): string {
   return toCsv([
-    ["Received", "Name", "Email", "Phone", "Inquiry type", "Subject", "Message", "Status", "Handled on", "Note"],
-    ...leads.map((l) => [localTime(l.createdAt), l.name, l.email, l.phone, l.inquiryType, l.subject, l.message, status(l), localTime(l.handledAt), l.note]),
+    ["Received", "Name", "Email", "Phone", "Inquiry type", "Subject", "Message", "Status", "Handled on", "Note", "Company", "Sender check", "Lead score", "Lead rating", "Why", "Drafted reply"],
+    ...leads.map((l) => {
+      const r = l.check?.result;
+      return [
+        localTime(l.createdAt), l.name, l.email, l.phone, l.inquiryType, l.subject, l.message, status(l), localTime(l.handledAt), l.note,
+        ...(r ? [r.company, VERIFICATION_LABEL[r.verification], String(r.score), TIER_LABEL[r.tier], r.reason, replyAdvised(r) ? r.replyEmail : ""] : ["", "", "", "", "", ""]),
+      ];
+    }),
   ]);
 }
 

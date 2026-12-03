@@ -3,6 +3,7 @@ import { RateLimiter, clientIp } from "@/lib/rateLimit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { emailTeam, emailVisitor } from "@/lib/teamEmail";
 import { saveContactMessage } from "@/lib/leads-store";
+import { checkNewLead } from "@/lib/leadCheckRun";
 import {
   CONTACT_LIMITS,
   EMAIL_PATTERN,
@@ -19,7 +20,8 @@ import { getMessages } from "@/i18n/messages";
 //   "start"  message + CAPTCHA → a 4-digit code is emailed to the visitor; the browser keeps the signed challenge
 //   "resend" challenge → a new code to the same address
 //   "verify" challenge + code → the message is emailed to the team through Resend (see src/lib/teamEmail.ts), then
-//            kept for the leads dashboard (/admin/leads) when the site has a database
+//            kept for the leads dashboard (/admin/leads) when the site has a database, and checked as a sales
+//            lead by Claude when ANTHROPIC_API_KEY is set (see src/lib/leadCheckRun.ts)
 // The code works the same way as the technical dossier's (see src/lib/emailCode.ts).
 
 // Generous for a person, tight for a script. Without the visitor's address only the site-wide limit applies.
@@ -120,7 +122,7 @@ export async function POST(request: Request) {
     if (!sent) return fail("send_failed", 502);
     check.use();
     // After answering, so a slow or missing database never holds up or breaks the form.
-    after(() => saveContactMessage(form));
+    after(() => saveContactMessage(form).then((id) => checkNewLead(id, form)));
     return NextResponse.json({ ok: true });
   }
 

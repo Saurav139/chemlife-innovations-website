@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { INQUIRY_TYPES } from "@/lib/contact";
 import { DOSSIER_INTERESTS, sheetsInterest } from "@/lib/dossier";
 import {
@@ -8,9 +8,11 @@ import {
   type ContactLead, type DossierLead, type Lead, type LeadFilters, type LeadKind,
 } from "@/lib/leads";
 import { PRODUCT_DATA } from "@/lib/productData";
+import LeadCheckPanel from "./LeadCheckPanel";
 
 // The leads dashboard: every contact form message and technical dossier download, newest first. The team ticks
 // what they've dealt with, keeps a note, replies by email, exports a list as CSV, and deletes spam or tests.
+// Contact messages also carry the lead check (LeadCheckPanel): who the sender is, a score and a drafted reply.
 
 interface Data {
   contact: ContactLead[];
@@ -67,7 +69,7 @@ function download(csv: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function LeadsDashboard({ initial }: { initial: Data }) {
+export default function LeadsDashboard({ initial, checkAvailable }: { initial: Data; checkAvailable: boolean }) {
   const [data, setData] = useState<Data>(initial);
   const [tab, setTab] = useState<LeadKind>("contact");
   const [filters, setFilters] = useState<LeadFilters>(NO_FILTERS);
@@ -100,9 +102,30 @@ export default function LeadsDashboard({ initial }: { initial: Data }) {
     setFilters((f) => ({ ...f, type: "" }));
   }
 
-  function replace(kind: LeadKind, lead: Lead) {
+  const replace = useCallback((kind: LeadKind, lead: Lead) => {
     setData((d) => ({ ...d, [kind]: (d[kind] as Lead[]).map((l) => (l.id === lead.id ? lead : l)) }));
+  }, []);
+
+  /** Starts a lead check on a contact message. */
+  async function check(id: number) {
+    setError("");
+    try {
+      const { lead } = await api<{ lead: Lead }>(`/api/admin/leads/contact/${id}/check`, { method: "POST" });
+      replace("contact", lead);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }
+
+  /** Fetches a contact message again, while its check is running. A failed fetch is simply tried again later. */
+  const refresh = useCallback(async (id: number) => {
+    try {
+      const { lead } = await api<{ lead: Lead }>(`/api/admin/leads/contact/${id}`, { method: "GET" });
+      replace("contact", lead);
+    } catch {
+      // The next tick asks again.
+    }
+  }, [replace]);
 
   async function change(kind: LeadKind, lead: Lead, changes: { handled?: boolean; note?: string }): Promise<boolean> {
     setError("");
@@ -256,6 +279,9 @@ export default function LeadsDashboard({ initial }: { initial: Data }) {
               lead={lead}
               onChange={(changes) => change(tab, lead, changes)}
               onDelete={() => remove(tab, lead)}
+              checkAvailable={checkAvailable}
+              onCheck={check}
+              onRefresh={refresh}
             />
           ))}
         </ul>
@@ -279,11 +305,14 @@ function Stat({ label, value, sub }: { label: string; value: number; sub: string
   );
 }
 
-function LeadCard({ kind, lead, onChange, onDelete }: {
+function LeadCard({ kind, lead, onChange, onDelete, checkAvailable, onCheck, onRefresh }: {
   kind: LeadKind;
   lead: Lead;
   onChange: (changes: { handled?: boolean; note?: string }) => Promise<boolean>;
   onDelete: () => void;
+  checkAvailable: boolean;
+  onCheck: (id: number) => Promise<void>;
+  onRefresh: (id: number) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -292,6 +321,8 @@ function LeadCard({ kind, lead, onChange, onDelete }: {
   const contact = "inquiryType" in lead ? lead : null;
   const dossier = "company" in lead ? lead : null;
   const type = leadType(lead);
+  const { id } = lead;
+  const refreshThis = useCallback(() => onRefresh(id), [onRefresh, id]);
   const replySubject = contact ? `Re: ${contact.subject}` : "Your ChemLife technical dossier";
   const longMessage = Boolean(contact && (contact.message.length > 400 || contact.message.split("\n").length > 5));
 
@@ -343,6 +374,8 @@ function LeadCard({ kind, lead, onChange, onDelete }: {
           )}
         </div>
       )}
+
+      {contact && <LeadCheckPanel lead={contact} available={checkAvailable} onCheck={() => onCheck(id)} onRefresh={refreshThis} />}
 
       {editing ? (
         <div className="mt-3">
