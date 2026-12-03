@@ -27,7 +27,7 @@ export const SITE_ARTICLES: SiteArticle[] = [
     imageUrl: Images.news.dgemsCard,
     linkUrl: "https://chemlifeinnovations.com/insights/chemlife-forbes-india-dgems-2026-select-200",
     html: `<figure><img src="${Images.heroes.dgemsSelect200}" alt="The Select 200 eXtrepreneurs card from Forbes India and D Globalist for DGEMS 2026, with portraits of Dr. Radhakrishna P M, Dr. Sharadamma K C and Sneha Radhakrishna" width="1600" height="1192" fetchpriority="high" decoding="async"><figcaption>ChemLife's card in the Select 200. Graphic: Forbes India and D Globalist.</figcaption></figure>
-<p>ChemLife Innovations has been named in <strong>Forbes India presents DGEMS 2026 – Select 200</strong>, a list of 200 companies recognised for their global business potential. We are listed under Agriculture and Agri-Inputs. Our team received the recognition on stage at the D Globalist Entrepreneur Mobility Summit (DGEMS) 2026.</p>
+<p>ChemLife Innovations has been named in <strong>Forbes India presents DGEMS 2026 – Select 200</strong>, a list of 200 companies recognised for their innovation depth and export potential. We are listed under Agriculture and Agri-Inputs. Our team received the recognition on stage at the D Globalist Entrepreneur Mobility Summit (DGEMS) 2026.</p>
 <h2>What the Select 200 is</h2>
 <p>DGEMS is organised by D Globalist in strategic partnership with Forbes India, and is now in its fourth year. The summit brings together enterprises, investors and business leaders to help companies expand internationally, form partnerships and reach new markets. Each year it names 200 companies it judges ready to grow beyond their home market.</p>
 <p>Companies do not simply sign up. They are assessed in stages: a first review of the business model, market potential and scalability, a discussion with the founders, and a further round of evaluation before the final list is drawn up.</p>
@@ -66,7 +66,7 @@ export const SITE_ARTICLES: SiteArticle[] = [
 <h2>What comes next</h2>
 <p>The recognition is about potential, so the work is still ahead of us. Our aim is to take nature-derived feed additives, made in India and backed by data, to feed manufacturers and distributors in more markets across Asia, Africa, South America, and the Middle East and North Africa, with the same product quality and technical support our customers here rely on.</p>
 <p>Thank you to our customers, partners and everyone at ChemLife who made this possible.</p>`,
-    content: `ChemLife Innovations has been named in Forbes India presents DGEMS 2026 – Select 200, a list of 200 companies recognised for their global business potential. We are listed under Agriculture and Agri-Inputs. Our team received the recognition on stage at the D Globalist Entrepreneur Mobility Summit (DGEMS) 2026.
+    content: `ChemLife Innovations has been named in Forbes India presents DGEMS 2026 – Select 200, a list of 200 companies recognised for their innovation depth and export potential. We are listed under Agriculture and Agri-Inputs. Our team received the recognition on stage at the D Globalist Entrepreneur Mobility Summit (DGEMS) 2026.
 
 What the Select 200 is
 

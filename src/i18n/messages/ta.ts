@@ -107,6 +107,7 @@ const ta: Messages = {
     news: {
       kicker: "Forbes India presents DGEMS 2026",
       headline: ["செலக்ட் 200:", "உலகளாவிய திறன்", "கொண்ட நிறுவனம்"],
+      reason: "புதுமையின் ஆழம் & ஏற்றுமதித் திறனுக்கு அங்கீகாரம்",
       readMore: "மேலும் படிக்க",
       about: "DGEMS 2026 செலக்ட் 200-இல் ChemLife",
       alt: "DGEMS 2026-க்கான Forbes India மற்றும் D Globalist வழங்கிய செலக்ட் 200 eXtrepreneurs அட்டை, ChemLife-இன் Dr. Radhakrishna P M, Dr. Sharadamma K C மற்றும் Sneha Radhakrishna ஆகியோரின் படங்களுடன்",
@@ -270,7 +271,7 @@ const ta: Messages = {
         },
         {
           title: "DGEMS 2026 செலக்ட் 200",
-          description: "Forbes India வழங்கும் D Globalist Entrepreneur Mobility Summit, DGEMS 2026-இல் உலகளாவிய வணிகத் திறன் கொண்ட செலக்ட் 200 நிறுவனங்களில் ஒன்றாகத் தேர்வு.",
+          description: "Forbes India வழங்கும் D Globalist Entrepreneur Mobility Summit, DGEMS 2026-இல் உலகளாவிய வணிகத் திறன் கொண்ட செலக்ட் 200 நிறுவனங்களில் ஒன்றாகத் தேர்வு. புதுமையின் ஆழம் மற்றும் ஏற்றுமதித் திறனுக்காக அங்கீகாரம்.",
         },
       ],
     },
