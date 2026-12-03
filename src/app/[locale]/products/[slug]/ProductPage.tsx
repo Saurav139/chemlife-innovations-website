@@ -317,14 +317,6 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
                   <Image src={product.icon} alt={`${name} ${t.iconAlt}`} fill priority sizes="200px" className="object-contain p-12" />
                 )}
               </div>
-              {/* The certification mark, top right as the guidelines place it, on its own white panel. */}
-              <p className="absolute -top-4 right-5 flex items-center gap-2.5 rounded-full bg-white py-2 pl-3.5 pr-4 shadow-[0_8px_24px_rgb(3_18_38/0.3)]">
-                <Image src={Images.awards.famiQs} alt="" width={493} height={228} className="h-[1.125rem] w-auto" />
-                <span className="flex items-center gap-1 text-[0.8125rem] font-bold leading-none text-cl-green">
-                  <Glyph name="check" className="h-3.5 w-3.5" />
-                  {messages.home.whoWeAre.famiQs}
-                </span>
-              </p>
             </div>
           </div>
         </div>
