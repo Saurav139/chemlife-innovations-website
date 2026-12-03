@@ -36,11 +36,19 @@ export const Images = {
      *  headline. Landscape for screens at least as wide as tall, portrait for the rest. */
     awardsLandscape: "/images/heroes/awards-hero-landscape.jpg",
     awardsPortrait: "/images/heroes/awards-hero-portrait.jpg",
+    /** DGEMS 2026, from the organisers' media kit (Forbes India and D Globalist), for the hero's news card: the
+     *  "Select 200 eXtrepreneurs" card with ChemLife's three directors (at twice its size) and the wide banner.
+     *  Used whole, never cropped: they carry the organisers' logos. Only ChemLife's own logo, at their bottom
+     *  right, is taken out: the kit set its wordmark in a substitute font. */
+    dgemsSelect200: "/images/heroes/dgems-2026-hero-select200.png",
+    dgemsBanner: "/images/heroes/dgems-2026-hero-banner.png",
   },
 
   /** Pictures for the articles written on this site (src/lib/site-articles.ts) */
   news: {
-    /** DGEMS 2026: the award on stage, as the article opens with it, and its 16:9 crop for cards and link previews */
+    /** DGEMS 2026: the media kit's impact card (without ChemLife's logo, as above); the award on stage, and its
+     *  16:9 crop for cards and link previews */
+    dgemsImpact: "/images/news/dgems-2026-select-200-impact.png",
     dgemsAward: "/images/news/dgems-2026-select-200-award.jpg",
     dgemsCard: "/images/news/dgems-2026-select-200-card.jpg",
     dgemsTeam: "/images/news/dgems-2026-select-200-team.jpg",

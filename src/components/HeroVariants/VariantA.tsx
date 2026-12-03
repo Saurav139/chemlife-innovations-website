@@ -5,6 +5,7 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Images } from "@/lib/assets";
+import { HOME_NEWS } from "@/lib/home-news";
 import { useHref, useT } from "@/i18n/LocaleProvider";
 import { playOnPage, youtubeWatchUrl } from "@/lib/youtube";
 
@@ -12,6 +13,25 @@ import { playOnPage, youtubeWatchUrl } from "@/lib/youtube";
 const LANDSCAPE_SHAPE = "(min-aspect-ratio: 1/1)";
 const LANDSCAPE_SIZES = "(min-aspect-ratio: 3/2) 100vw, 150vh";
 const PORTRAIT_SIZES = "(min-aspect-ratio: 11/20) 100vw, 55vh";
+// The part of the award photo that stays in view when the screen crops it.
+const AWARD_POSITION = "object-[75%_50%] [@media(min-aspect-ratio:1/1)]:object-[75%_40%]";
+// The news slide's picture is a framed card: beside the headline on screens wider than tall, under it on the rest.
+const NEWS_CARD_SIZES = "(orientation: landscape) min(46vw, 880px), 92vw";
+
+type Crop = ReturnType<typeof getImageProps>["props"];
+
+/** A photo with a landscape and a portrait crop, faded in when it's its slide's turn. */
+function CroppedPhoto({ landscape, portrait, shown }: { landscape: Crop; portrait: Crop; shown: boolean }) {
+  return (
+    <div className={`absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} aria-hidden={!shown}>
+      <picture>
+        <source media={LANDSCAPE_SHAPE} srcSet={landscape.srcSet} sizes={landscape.sizes} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img {...portrait} alt={portrait.alt} />
+      </picture>
+    </div>
+  );
+}
 
 const otherPhotos = [
   { src: Images.heroes.chicken, alt: "Poultry farming", sizes: "(min-aspect-ratio: 3/2) 100vw, 150vh" },
@@ -90,14 +110,29 @@ export default function HeroVariantA() {
   const t = useT();
   const href = useHref();
   const taglines = t.home.taglines;
-  const slideCount = otherPhotos.length + 1;
-  const slide = photo % taglines.length;
+  // The news slide, when there is one, comes first; the award photo and the other photos follow, each with a tagline.
+  const news = HOME_NEWS;
+  const awardAt = news ? 1 : 0;
+  const slideCount = otherPhotos.length + 1 + awardAt;
+  const newsShown = !!news && photo === 0;
+  const slide = newsShown ? 0 : (photo - awardAt) % taglines.length;
   const tagline = taglines[slide];
-  // Only the award photo needs the compact top layout to leave the people unobstructed.
-  const awardLayout = photo === 0;
-  const photoProps = (src: string, sizes: string) => getImageProps({ src, alt: t.home.heroAlt, fill: true, sizes, priority: true, className: "object-cover animate-ken-burns object-[75%_50%] [@media(min-aspect-ratio:1/1)]:object-[75%_40%]" }).props;
-  const landscape = photoProps(Images.heroes.awardsLandscape, LANDSCAPE_SIZES);
-  const portrait = photoProps(Images.heroes.awardsPortrait, PORTRAIT_SIZES);
+  // Only the award photo's tagline needs the compact top layout to leave the people unobstructed (the news slide has its own).
+  const awardLayout = photo === awardAt;
+  // The first slide's photo is the page's largest paint, so it alone loads with priority.
+  const crop = (src: string, sizes: string, alt: string, position: string, lead: boolean) =>
+    getImageProps({ src, alt, fill: true, sizes, ...(lead ? { priority: true } : { loading: "eager" as const }), className: `object-cover animate-ken-burns ${position}` }).props;
+  const award = {
+    landscape: crop(Images.heroes.awardsLandscape, LANDSCAPE_SIZES, t.home.heroAlt, AWARD_POSITION, !news),
+    portrait: crop(Images.heroes.awardsPortrait, PORTRAIT_SIZES, t.home.heroAlt, AWARD_POSITION, !news),
+  };
+  // The news card's two pictures, from the organisers' media kit and always shown whole (they carry other
+  // organisations' logos): the Select 200 card, and the wide banner for when the room under the headline is a low
+  // strip (short phones).
+  const newsCard = news && {
+    card: getImageProps({ src: news.card, alt: t.home.news.alt, width: 1600, height: 1192, sizes: NEWS_CARD_SIZES, priority: true, className: "block w-full h-auto" }).props,
+    banner: getImageProps({ src: news.banner, alt: t.home.news.bannerAlt, width: 1600, height: 471, sizes: "92vw", loading: "lazy", className: "block w-full h-auto" }).props,
+  };
 
   useEffect(() => {
     if (!storyOpen) return;
@@ -116,12 +151,14 @@ export default function HeroVariantA() {
     return () => window.removeEventListener("load", ready);
   }, []);
 
-  // Restarts on every change, so a slide picked from the dots also stays up for the full 6 s.
+  // Restarts on every change, so a slide picked from the dots also stays up for the full 6 s. It waits while the
+  // pointer or the keyboard is on the buttons, so a button (the news slide has its own) doesn't change under a click.
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (!othersReady) return;
+    if (!othersReady || held) return;
     const timer = setTimeout(() => setPhoto((p) => (p + 1) % slideCount), 6000);
     return () => clearTimeout(timer);
-  }, [photo, othersReady, slideCount]);
+  }, [photo, othersReady, slideCount, held]);
 
   // Picking a dot before the page has finished loading starts the other photos loading straight away.
   const goTo = (i: number) => {
@@ -170,19 +207,19 @@ export default function HeroVariantA() {
       {/* Deep Navy Backdrop Base */}
       <div className="absolute inset-0 bg-brand-navy z-0" />
 
-      {/* The photo. Preloaded for the screen's shape, since it's the page's largest paint. */}
-      <link rel="preload" as="image" imageSrcSet={landscape.srcSet} imageSizes={landscape.sizes} media={LANDSCAPE_SHAPE} fetchPriority="high" />
-      <link rel="preload" as="image" imageSrcSet={portrait.srcSet} imageSizes={portrait.sizes} media="not all and (min-aspect-ratio: 1/1)" fetchPriority="high" />
+      {/* The first slide's photo, preloaded since it's the page's largest paint: the news card's, or else the award
+          photo's crop for the screen's shape. */}
+      {newsCard ? (
+        <link rel="preload" as="image" imageSrcSet={newsCard.card.srcSet} imageSizes={newsCard.card.sizes} fetchPriority="high" />
+      ) : (<>
+        <link rel="preload" as="image" imageSrcSet={award.landscape.srcSet} imageSizes={award.landscape.sizes} media={LANDSCAPE_SHAPE} fetchPriority="high" />
+        <link rel="preload" as="image" imageSrcSet={award.portrait.srcSet} imageSizes={award.portrait.sizes} media="not all and (min-aspect-ratio: 1/1)" fetchPriority="high" />
+      </>)}
       <div className="absolute inset-0 z-10">
-        <div className={`absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${photo === 0 ? "opacity-100" : "opacity-0"}`} aria-hidden={photo !== 0}>
-        <picture>
-          <source media={LANDSCAPE_SHAPE} srcSet={landscape.srcSet} sizes={landscape.sizes} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...portrait} alt={t.home.heroAlt} />
-        </picture>
-        </div>
+        {/* Behind the news slide the award photo waits with the others, so it doesn't slow the first photo down. */}
+        {(!news || othersReady) && <CroppedPhoto {...award} shown={photo === awardAt} />}
         {othersReady && otherPhotos.map((image, index) => (
-          <div key={image.src} className={`absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${photo === index + 1 ? "opacity-100" : "opacity-0"}`} aria-hidden={photo !== index + 1}>
+          <div key={image.src} className={`absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${photo === index + 1 + awardAt ? "opacity-100" : "opacity-0"}`} aria-hidden={photo !== index + 1 + awardAt}>
             <Image src={image.src} alt={image.alt} fill sizes={image.sizes} loading="eager" className="object-cover animate-ken-burns" />
           </div>
         ))}
@@ -192,21 +229,53 @@ export default function HeroVariantA() {
       <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent z-20" />
       <div className="absolute inset-0 bg-black/10 z-20" />
 
-      {/* The headline and actions; the headline dots sit at their right. */}
-      <div className="relative z-30 flex-1 flex">
+      {/* The news slide has no full-screen photo: its backdrop (near-black with a field of dots, like the media
+          kit's own graphics; see globals.css) covers the photos and their fade while it is up, and its picture is a
+          card beside the headline. */}
+      {news && <div aria-hidden="true" className={`hero-news-backdrop pointer-events-none absolute inset-0 z-[21] transition-opacity duration-1000 motion-reduce:transition-none ${newsShown ? "opacity-100" : "opacity-0"}`} />}
+
+      {/* The headline and actions; the headline dots sit at their right. While the news slide is up, its photo card
+          takes the room beside them (screens wider than tall) or under them (the rest). */}
+      <div className={`relative z-30 flex-1 ${newsShown ? "grid grid-rows-[auto_minmax(104px,1fr)] landscape:grid-rows-1 landscape:grid-cols-[auto_minmax(0,1fr)]" : "flex"}`}>
       {/* Not held to the 1200px column: the headline sits a fixed margin in from the screen's left edge. */}
       <div className={`px-6 md:px-12 lg:px-16 xl:px-20 w-full flex flex-col justify-start md:justify-center pt-36 pb-6 md:pt-40 md:pb-8 short:pt-40 short:pb-4 short-phone:pt-36 short-phone:pb-2`}>
         {/* w-full: without it, this box has no explicit width, so its auto side margins (for centering)
             stop it from stretching and it shrinks to fit whichever tagline is showing — moving and
             resizing the buttons below it from one slide to the next. */}
         {/* Phones: at the top, under the header, leaving the photo below in view. Wider screens: centred in the height
-            above the numbers' strip, on every photo. */}
+            above the numbers' strip, on every photo. (Upright tablets on the news slide: at the top too, since the
+            slide's layout gives this column only its own height, with the photo card under it.) */}
         <div className="w-full max-w-3xl flex-1 flex flex-col text-left items-start justify-start md:justify-center">
           <div className="flex flex-col items-start text-left w-full md:min-h-[340px] short:min-h-0 justify-start md:justify-center">
+            {/* The page's heading stays the first tagline while the news slide is up: it is what the page is about. */}
+            {newsShown && <h1 className="sr-only">{taglines[0].join(" ")}</h1>}
             {/* Keep the initial headline visible during hydration. */}
             <AnimatePresence mode="wait" initial={false}>
-              {/* On phones the size follows the screen width so every tagline fits on its three lines, which keeps
-                  the buttons below in the same place on every slide. */}
+              {newsShown ? (
+              <motion.div
+                key="news"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.6, ease: [0.25, 0.1, 0, 1] }}
+                className="mb-5 sm:mb-8 short:mb-5 short-phone:mb-4"
+              >
+                {/* Who gave the recognition, above the headline that says what it is. */}
+                <p className="inline-flex items-center gap-2 mb-3 sm:mb-5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[length:clamp(9px,2.9vw,11px)] sm:text-xs 2xl:text-sm font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-white backdrop-blur-sm">
+                  <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
+                  {t.home.news.kicker}
+                </p>
+                {/* Smaller than the taglines, so the photo card beside it keeps a good share of the width (and, on the
+                    narrowest screens, so its lines still fit). */}
+                <p className="font-heading text-[length:clamp(18px,8.8vw_-_4.5px,34px)] sm:text-4xl xl:text-5xl 2xl:text-[3.5rem] md:max-lg:portrait:text-5xl leading-[1.1] text-white font-bold text-left">
+                  {t.home.news.headline[0]}<br />
+                  <span className="text-brand-orange">{t.home.news.headline[1]}</span><br />
+                  {t.home.news.headline[2]}
+                </p>
+              </motion.div>
+              ) : (
+              /* On phones the size follows the screen width so every tagline fits on its three lines, which keeps
+                 the buttons below in the same place on every slide. */
               <motion.h1
                 key={slide}
                 initial={{ opacity: 0, y: 20 }}
@@ -219,10 +288,28 @@ export default function HeroVariantA() {
                 <span className="text-teal-400">{tagline[1]}</span><br />
                 {tagline[2]}
               </motion.h1>
+              )}
             </AnimatePresence>
 
+            {/* The news slide has one button, to its article; on phones the dots sit beside it, which leaves the
+                photo card under them more height. On the other slides this box is not there ("contents"). */}
+            <div className={newsShown ? "w-full flex flex-row flex-wrap items-center gap-x-2 md:flex-col md:items-start" : "contents"}>
             {/* Phones: stacked, both as wide as the longer label. Wider screens: side by side. */}
-            <div className="grid justify-start gap-3 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 w-full mt-2">
+            <div
+              className={`grid justify-start gap-3 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 mt-2 ${newsShown ? "md:w-full" : "w-full"}`}
+              onMouseEnter={() => setHeld(true)}
+              onMouseLeave={() => setHeld(false)}
+              onFocus={() => setHeld(true)}
+              onBlur={() => setHeld(false)}
+            >
+              {news && newsShown ? (<>
+              <Link href={href(news.path)} className={primaryCtaClass}>
+                <span>{t.home.news.readMore}<span className="sr-only">: {t.home.news.about}</span></span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </Link>
+              </>) : (<>
               <Link href={href("/products")} className={primaryCtaClass}>
                 {t.home.findProduct}
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -232,6 +319,7 @@ export default function HeroVariantA() {
               <Link href={href("/contact?type=nutritionist")} className={secondaryCtaClass}>
                 {t.home.talkToNutritionist}
               </Link>
+              </>)}
             </div>
 
             <a
@@ -239,7 +327,7 @@ export default function HeroVariantA() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => playOnPage(e, () => setStoryOpen(true))}
-              className={`tap-target inline-flex items-center gap-2 text-sm lg:text-base font-semibold text-white/85 hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer ${awardLayout ? "mt-4 lg:mt-5" : "mt-5 lg:mt-6"} short:mt-3 short-phone:mt-2`}
+              className={`tap-target inline-flex items-center gap-2 text-sm lg:text-base font-semibold text-white/85 hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer ${newsShown ? "max-md:hidden mt-4 lg:mt-5" : awardLayout ? "mt-4 lg:mt-5" : "mt-5 lg:mt-6"} short:mt-3 short-phone:mt-2`}
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
                 <path d="M8 5v14l11-7z" />
@@ -249,7 +337,7 @@ export default function HeroVariantA() {
 
             {/* Phones: the headline dots under the buttons (wider screens have them down the right side).
                 A 44px-tall tap area around each dot, at least 24px wide (WCAG 2.5.8), so the row stays compact. */}
-            <div className="flex mt-3 short-phone:mt-0 md:hidden">
+            <div className={`flex md:hidden ${newsShown ? "mt-2" : "mt-3 short-phone:mt-0"}`}>
               {Array.from({ length: slideCount }, (_, i) => (
                 <button
                   key={i}
@@ -262,10 +350,39 @@ export default function HeroVariantA() {
                 </button>
               ))}
             </div>
+            </div>
           </div>
         </div>
 
       </div>
+
+        {/* The news slide's picture, as a framed card in the room the headline leaves: the kit's Select 200 card, as
+            large as fits whole; or, where that room is a low strip (short phones: wider than 9:4, where the card
+            would be under three-fifths of the width), the kit's wide banner. Leaving
+            the slide, it fades out where it stands ("popLayout") while the layout returns to the other slides'. The
+            right-hand room is the dots'. */}
+        <AnimatePresence initial={false} mode="popLayout">
+          {newsCard && newsShown && (
+            <motion.div
+              key="news-card"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
+              className="[container-type:size] min-w-0 flex items-start justify-center px-6 pb-4 md:pl-12 md:pr-[124px] md:pb-8 lg:pl-16 lg:pr-[132px] landscape:items-center landscape:pl-0 landscape:pt-[168px] landscape:pb-10 short:landscape:pt-[152px] short:landscape:pb-6"
+            >
+              {/* Widths: all of the box's, or as much as its height allows at the picture's own shape. */}
+              <div className="max-w-full w-[min(100cqw,134.2cqh)] landscape:max-w-[880px] overflow-hidden rounded-xl md:rounded-2xl bg-black ring-1 ring-white/15 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] portrait:[@container(min-aspect-ratio:9/4)]:hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img {...newsCard.card} alt={newsCard.card.alt} />
+              </div>
+              <div className="hidden portrait:[@container(min-aspect-ratio:9/4)]:block max-w-full w-[min(100cqw,339.7cqh)] overflow-hidden rounded-xl bg-[#202020] ring-1 ring-white/15 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.8)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img {...newsCard.banner} alt={newsCard.banner.alt} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Tablets and wider: the headline dots in a column down the right side, set in from the edge so they clear
             the Rate Us tab. A 44px-wide tap area around each dot, at least 24px tall. */}
