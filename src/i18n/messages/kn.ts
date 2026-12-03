@@ -102,6 +102,15 @@ const kn: Messages = {
       ["ಹಸಿರು ಸೂಕ್ಷ್ಮ ಖನಿಜ", "ಕೀಲೇಶನ್ ಮತ್ತು ನ್ಯಾನೋ", "ತಂತ್ರಜ್ಞಾನಗಳು"],
     ],
     heroAlt: "ವೇದಿಕೆಯ ಮೇಲೆ ಪ್ರಶಸ್ತಿ ಸ್ವೀಕರಿಸುತ್ತಿರುವ ಕೆಮ್‌ಲೈಫ್ ಸಂಸ್ಥಾಪಕರು",
+    news: {
+      kicker: "Forbes India presents DGEMS 2026",
+      headline: ["ಜಾಗತಿಕ ಸಾಮರ್ಥ್ಯವಿರುವ", "ಸೆಲೆಕ್ಟ್ 200 ಕಂಪನಿಗಳಲ್ಲಿ", "ಒಂದು"],
+      reason: "ನಾವೀನ್ಯತೆಯ ಆಳ ಮತ್ತು ರಫ್ತು ಸಾಮರ್ಥ್ಯಕ್ಕಾಗಿ ಮನ್ನಣೆ",
+      readMore: "ಇನ್ನಷ್ಟು ಓದಿ",
+      about: "DGEMS 2026 ಸೆಲೆಕ್ಟ್ 200ರಲ್ಲಿ ChemLife",
+      alt: "DGEMS 2026 ಗಾಗಿ Forbes India ಮತ್ತು D Globalist ನೀಡಿದ ಸೆಲೆಕ್ಟ್ 200 eXtrepreneurs ಕಾರ್ಡ್, ChemLife ನ Dr. Radhakrishna P M, Dr. Sharadamma K C ಮತ್ತು Sneha Radhakrishna ಅವರ ಭಾವಚಿತ್ರಗಳೊಂದಿಗೆ",
+      bannerAlt: "Forbes India ಪ್ರಸ್ತುತಪಡಿಸುವ DGEMS 2026, D Globalist Entrepreneur Mobility Summit: ಸೆಲೆಕ್ಟ್ 200 ಬ್ಯಾನರ್",
+    },
     findProduct: "ಸರಿಯಾದ ಉತ್ಪನ್ನ ಹುಡುಕಿ",
     talkToNutritionist: "ಪೋಷಣಾ ತಜ್ಞರೊಂದಿಗೆ ಮಾತನಾಡಿ",
     watchStory: "ನಮ್ಮ ಕಥೆ ನೋಡಿ",
@@ -252,6 +261,10 @@ const kn: Messages = {
         {
           title: "ಕ್ಲೈಮೇಟ್ ಲಾಂಚ್‌ಪ್ಯಾಡ್ ಪ್ರಾದೇಶಿಕ ವಿಜೇತ",
           description: "ವಿಶ್ವದ ಅತಿದೊಡ್ಡ ಹಸಿರು ವ್ಯವಹಾರ ಕಲ್ಪನೆಗಳ ಸ್ಪರ್ಧೆ ಕ್ಲೈಮೇಟ್ ಲಾಂಚ್‌ಪ್ಯಾಡ್‌ನಲ್ಲಿ ಕರ್ನಾಟಕದ ಪ್ರಾದೇಶಿಕ ವಿಜೇತರು, “ಕೌಸ್ಟ್ರಾ ಲಡ್ಡು: ಹೆಚ್ಚು ಹಾಲು, ಕಡಿಮೆ ಮೀಥೇನ್” ಮೂಲಕ ಜಾಗತಿಕ ಹಂತಕ್ಕೆ ಆಯ್ಕೆ.",
+        },
+        {
+          title: "DGEMS 2026 ಸೆಲೆಕ್ಟ್ 200",
+          description: "Forbes India ಪ್ರಸ್ತುತಪಡಿಸುವ D Globalist Entrepreneur Mobility Summit, DGEMS 2026 ರಲ್ಲಿ ಜಾಗತಿಕ ವ್ಯವಹಾರ ಸಾಮರ್ಥ್ಯವಿರುವ ಸೆಲೆಕ್ಟ್ 200 ಕಂಪನಿಗಳಲ್ಲಿ ಒಂದಾಗಿ ಆಯ್ಕೆ. ನಾವೀನ್ಯತೆಯ ಆಳ ಮತ್ತು ರಫ್ತು ಸಾಮರ್ಥ್ಯಕ್ಕಾಗಿ ಮನ್ನಣೆ.",
         },
       ],
     },

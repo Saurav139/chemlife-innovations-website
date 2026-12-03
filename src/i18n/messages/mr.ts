@@ -102,6 +102,15 @@ const mr: Messages = {
       ["हरित ट्रेस मिनरल", "केलेशन आणि नॅनो", "तंत्रज्ञान"],
     ],
     heroAlt: "मंचावर पुरस्कार स्वीकारताना ChemLife चे संस्थापक",
+    news: {
+      kicker: "Forbes India presents DGEMS 2026",
+      headline: ["जागतिक क्षमता असलेल्या", "सिलेक्ट 200 कंपन्यांमध्ये", "समावेश"],
+      reason: "नावीन्याची सखोलता आणि निर्यात क्षमतेसाठी सन्मानित",
+      readMore: "अधिक वाचा",
+      about: "DGEMS 2026 सिलेक्ट 200 मध्ये ChemLife",
+      alt: "DGEMS 2026 साठी Forbes India आणि D Globalist यांचे सिलेक्ट 200 eXtrepreneurs कार्ड, ज्यावर ChemLife चे Dr. Radhakrishna P M, Dr. Sharadamma K C आणि Sneha Radhakrishna यांची छायाचित्रे आहेत",
+      bannerAlt: "Forbes India प्रस्तुत DGEMS 2026, D Globalist Entrepreneur Mobility Summit: सिलेक्ट 200 बॅनर",
+    },
     findProduct: "योग्य उत्पादन शोधा",
     talkToNutritionist: "पोषणतज्ज्ञांशी बोला",
     watchStory: "आमची कहाणी पाहा",
@@ -255,6 +264,10 @@ const mr: Messages = {
         {
           title: "क्लायमेट लॉन्चपॅड प्रादेशिक विजेते",
           description: "हरित व्यावसायिक कल्पनांची जगातील सर्वात मोठी स्पर्धा असलेल्या क्लायमेट लॉन्चपॅडमध्ये कर्नाटकचे प्रादेशिक विजेते, आणि “काउस्ट्रॉ लाडू: अधिक दूध, कमी मिथेन” या संकल्पनेसह जागतिक फेरीसाठी पात्र.",
+        },
+        {
+          title: "DGEMS 2026 सिलेक्ट 200",
+          description: "Forbes India प्रस्तुत D Globalist Entrepreneur Mobility Summit, DGEMS 2026 मध्ये जागतिक व्यावसायिक क्षमता असलेल्या सिलेक्ट 200 कंपन्यांमध्ये समावेश. नावीन्याची सखोलता आणि निर्यात क्षमतेसाठी सन्मानित.",
         },
       ],
     },

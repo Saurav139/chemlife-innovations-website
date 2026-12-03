@@ -50,6 +50,11 @@ export const certificateFiles = [
     organization: "ClimateLaunchpad, EIT Climate-KIC",
     year: "",
   },
+  {
+    file: "dgems-2026-select-200.png",
+    organization: "Forbes India and D Globalist",
+    year: "2026",
+  },
 ];
 
 const easeOut = [0.25, 0.1, 0, 1] as const;
@@ -182,9 +187,9 @@ export default function AwardsRecognition() {
                      {/* Top cross-tie */}
                      <div className={`w-[2px] h-5 transition-colors duration-500 ${isCompleted ? 'bg-teal-400/70' : isActive ? 'bg-teal-400' : 'bg-teal-400/20'}`} />
 
-                    {/* Station marker */}
+                    {/* Station marker. On narrow phones it gives way to its share of the track, so nine fit. */}
                     <div
-                      className={`w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center rounded-md border-2 transition-all duration-500 ${
+                      className={`w-[min(2.25rem,calc(100%-4px))] aspect-square sm:w-12 flex items-center justify-center rounded-md border-2 transition-all duration-500 ${
                          isActive
                           ? 'bg-teal-aa-light border-teal-aa-light text-brand-navy scale-110 shadow-lg shadow-teal-400/30'
                           : isCompleted

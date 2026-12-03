@@ -3,6 +3,7 @@ import { Images } from "@/lib/assets";
 import { approvedInsights, storeConfigured } from "@/lib/insights-store/db";
 import { fetchYouTubeUploads } from "@/lib/insights-store/sources";
 import { displayDate, instagramEmbedUrl, instagramPostId, instagramReelCode, linkedinActivityId } from "@/lib/insights-store/text";
+import { SITE_ARTICLES } from "@/lib/site-articles";
 
 export interface InsightItem {
   type: "Blog" | "Podcast" | "Video";
@@ -358,6 +359,10 @@ Prioritize advanced organic chelated minerals (like chelated copper hydroxy anal
 // Server only. The approved posts from the Insights inbox (see src/lib/insights-store); without the inbox, the
 // built-in list with the latest YouTube uploads (and LinkedIn posts, if its keys are set) on top.
 export async function getInsights(): Promise<Insights> {
+  return withSiteArticles(await channelInsights());
+}
+
+async function channelInsights(): Promise<Insights> {
   if (storeConfigured()) {
     try {
       const approved = await approvedInsights();
@@ -367,6 +372,13 @@ export async function getInsights(): Promise<Insights> {
     }
   }
   return builtInInsights();
+}
+
+/** The articles written on this site itself (src/lib/site-articles.ts) with the posts from ChemLife's channels. They
+ *  are part of the code, not the inbox, so they are always listed; their formatted text stays with the article page. */
+function withSiteArticles(insights: Insights): Insights {
+  const own = SITE_ARTICLES.map(({ html: _html, ...article }): InsightItem => article);
+  return { ...insights, blogs: [...own, ...insights.blogs.filter((item) => !own.some((article) => article.title === item.title))] };
 }
 
 /** Server only. The blog article whose page is /insights/<slug> (see src/lib/articles.ts) and the other articles,

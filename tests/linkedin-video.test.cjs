@@ -84,6 +84,7 @@ test('posts saved before videos were recognised get the built-in list\'s player 
   const feedBites = 'https://www.linkedin.com/posts/chemlifeinnovations_feedbites-chemlifeinnovations-animalnutrition-activity-7473607866512355328-G6mF';
   const other = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000000';
   const insights = load('src/lib/insights.ts', {
+    '@/lib/site-articles': { SITE_ARTICLES: [] },
     '@/lib/assets': { Images: anyImage },
     '@/lib/insights-store/sources': { fetchYouTubeUploads: async () => [] },
     '@/lib/insights-store/text': text,
@@ -103,6 +104,7 @@ test('Instagram reels saved before reels got a player get Instagram\'s player on
   const anyImage = new Proxy({}, { get: () => new Proxy({}, { get: () => '/images/x.jpg' }) });
   const post = (linkUrl, meta) => ({ type: 'Blog', title: linkUrl + meta, description: '', meta, date: 'November 1, 2026', linkUrl });
   const insights = load('src/lib/insights.ts', {
+    '@/lib/site-articles': { SITE_ARTICLES: [] },
     '@/lib/assets': { Images: anyImage },
     '@/lib/insights-store/sources': { fetchYouTubeUploads: async () => [] },
     '@/lib/insights-store/text': text,

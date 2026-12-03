@@ -102,6 +102,15 @@ const te: Messages = {
       ["హరిత సూక్ష్మ ఖనిజ", "కీలేషన్ & నానో", "సాంకేతికతలు"],
     ],
     heroAlt: "వేదికపై అవార్డు స్వీకరిస్తున్న ChemLife వ్యవస్థాపకులు",
+    news: {
+      kicker: "Forbes India presents DGEMS 2026",
+      headline: ["ప్రపంచ సామర్థ్యం గల", "సెలెక్ట్ 200 కంపెనీలలో", "ఒకటి"],
+      reason: "ఆవిష్కరణ లోతు మరియు ఎగుమతి సామర్థ్యానికి గుర్తింపు",
+      readMore: "ఇంకా చదవండి",
+      about: "DGEMS 2026 సెలెక్ట్ 200లో ChemLife",
+      alt: "DGEMS 2026 కోసం Forbes India మరియు D Globalist అందించిన సెలెక్ట్ 200 eXtrepreneurs కార్డు, ChemLife కు చెందిన Dr. Radhakrishna P M, Dr. Sharadamma K C మరియు Sneha Radhakrishna చిత్రాలతో",
+      bannerAlt: "Forbes India సమర్పించే DGEMS 2026, D Globalist Entrepreneur Mobility Summit: సెలెక్ట్ 200 బ్యానర్",
+    },
     findProduct: "సరైన ఉత్పత్తిని కనుగొనండి",
     talkToNutritionist: "పోషకాహార నిపుణులతో మాట్లాడండి",
     watchStory: "మా కథ చూడండి",
@@ -255,6 +264,10 @@ const te: Messages = {
         {
           title: "క్లైమేట్‌లాంచ్‌ప్యాడ్ ప్రాంతీయ విజేత",
           description: "ప్రపంచంలోనే అతిపెద్ద హరిత వ్యాపార ఆలోచనల పోటీ క్లైమేట్‌లాంచ్‌ప్యాడ్‌లో కర్ణాటక ప్రాంతీయ విజేతలుగా నిలిచి, “కౌస్ట్రా లడ్డు: ఎక్కువ పాలు, తక్కువ మీథేన్” ఆలోచనతో అంతర్జాతీయ దశకు అర్హత సాధించాం.",
+        },
+        {
+          title: "DGEMS 2026 సెలెక్ట్ 200",
+          description: "Forbes India సమర్పించే D Globalist Entrepreneur Mobility Summit, DGEMS 2026 లో ప్రపంచ వ్యాపార సామర్థ్యం గల సెలెక్ట్ 200 కంపెనీలలో ఒకటిగా ఎంపిక. ఆవిష్కరణ లోతు మరియు ఎగుమతి సామర్థ్యానికి గుర్తింపు.",
         },
       ],
     },

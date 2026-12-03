@@ -102,6 +102,15 @@ const bn: Messages = {
       ["পরিবেশবান্ধব ট্রেস মিনারেল", "কিলেশন ও ন্যানো", "প্রযুক্তি"],
     ],
     heroAlt: "মঞ্চে পুরস্কার গ্রহণ করছেন ChemLife-এর প্রতিষ্ঠাতারা",
+    news: {
+      kicker: "Forbes India presents DGEMS 2026",
+      headline: ["বৈশ্বিক সম্ভাবনাময়", "সিলেক্ট 200 কোম্পানির", "তালিকায়"],
+      reason: "উদ্ভাবনের গভীরতা ও রপ্তানি সম্ভাবনার জন্য স্বীকৃত",
+      readMore: "আরও পড়ুন",
+      about: "DGEMS 2026 সিলেক্ট 200-এ ChemLife",
+      alt: "DGEMS 2026-এর জন্য Forbes India ও D Globalist-এর সিলেক্ট 200 eXtrepreneurs কার্ড, যাতে ChemLife-এর Dr. Radhakrishna P M, Dr. Sharadamma K C ও Sneha Radhakrishna-র ছবি রয়েছে",
+      bannerAlt: "Forbes India নিবেদিত DGEMS 2026, D Globalist Entrepreneur Mobility Summit: সিলেক্ট 200 ব্যানার",
+    },
     findProduct: "সঠিক পণ্যটি খুঁজুন",
     talkToNutritionist: "একজন পুষ্টিবিদের সঙ্গে কথা বলুন",
     watchStory: "আমাদের গল্প দেখুন",
@@ -255,6 +264,10 @@ const bn: Messages = {
         {
           title: "ক্লাইমেট লঞ্চপ্যাড আঞ্চলিক বিজয়ী",
           description: "বিশ্বের সবচেয়ে বড় পরিবেশবান্ধব ব্যবসায়িক ধারণার প্রতিযোগিতা ক্লাইমেট লঞ্চপ্যাডে কর্নাটকের আঞ্চলিক বিজয়ী, এবং “কাউস্ট্র লাড্ডু: বেশি দুধ, কম মিথেন” নিয়ে বৈশ্বিক পর্যায়ে উত্তীর্ণ।",
+        },
+        {
+          title: "DGEMS 2026 সিলেক্ট 200",
+          description: "Forbes India নিবেদিত D Globalist Entrepreneur Mobility Summit, DGEMS 2026-এ বৈশ্বিক ব্যবসায়িক সম্ভাবনাময় সিলেক্ট 200 কোম্পানির তালিকায় স্থান। উদ্ভাবনের গভীরতা ও রপ্তানি সম্ভাবনার জন্য স্বীকৃত।",
         },
       ],
     },

@@ -101,6 +101,18 @@ const en = {
       ["Green Trace Mineral", "Chelation & Nano", "Technologies"],
     ],
     heroAlt: "ChemLife's founders accepting an award on stage",
+    // The news slide, first on the hero (src/lib/home-news.ts): who gave the recognition (its own name, kept in
+    // English), the headline's three lines, the button to the article, what that button leads to (read out with
+    // it by screen readers), and the descriptions of its two pictures (the kit's Select 200 card, and its banner).
+    news: {
+      kicker: "Forbes India presents DGEMS 2026",
+      headline: ["Among the Select 200", "Companies with Global", "Business Potential"],
+      reason: "Recognised for innovation depth & export potential",
+      readMore: "Read more",
+      about: "ChemLife in the DGEMS 2026 Select 200",
+      alt: "The Select 200 eXtrepreneurs card from Forbes India and D Globalist for DGEMS 2026, with portraits of ChemLife's Dr. Radhakrishna P M, Dr. Sharadamma K C and Sneha Radhakrishna",
+      bannerAlt: "Forbes India presents DGEMS 2026, the D Globalist Entrepreneur Mobility Summit: the Select 200 banner",
+    },
     findProduct: "Find the right product",
     talkToNutritionist: "Talk to a nutritionist",
     watchStory: "Watch our story",
@@ -254,6 +266,10 @@ const en = {
         {
           title: "ClimateLaunchpad Regional Winner",
           description: "Regional winners for Karnataka at ClimateLaunchpad, the world's largest green business ideas competition, qualifying for the global stage with “CowStraw Laddu: More Milk, Less Methane”.",
+        },
+        {
+          title: "DGEMS 2026 Select 200",
+          description: "Named among the Select 200 companies with global business potential at DGEMS 2026, the D Globalist Entrepreneur Mobility Summit presented by Forbes India. Recognised for innovation depth and export potential.",
         },
       ],
     },

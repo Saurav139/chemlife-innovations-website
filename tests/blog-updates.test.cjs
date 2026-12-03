@@ -123,6 +123,7 @@ function articleSource(html) {
     '@/lib/insights': { FALLBACK_INSIGHTS: { blogs: [] } },
     '@/lib/insights-store/sources': { WORDPRESS_SITE: 'chemlifeinnovations.wordpress.com' },
     '@/lib/insights-store/text': text,
+    '@/lib/site-articles': { siteArticle: () => undefined },
   });
   const realFetch = globalThis.fetch;
   globalThis.fetch = async url => { requests.push(String(url)); if (html === null) throw new Error('offline'); return { ok: true, json: async () => [{ content: { rendered: html } }] }; };
