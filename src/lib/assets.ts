@@ -38,6 +38,14 @@ export const Images = {
     awardsPortrait: "/images/heroes/awards-hero-portrait.jpg",
   },
 
+  /** Pictures for the articles written on this site (src/lib/site-articles.ts) */
+  news: {
+    /** DGEMS 2026: the award on stage, as the article opens with it, and its 16:9 crop for cards and link previews */
+    dgemsAward: "/images/news/dgems-2026-select-200-award.jpg",
+    dgemsCard: "/images/news/dgems-2026-select-200-card.jpg",
+    dgemsTeam: "/images/news/dgems-2026-select-200-team.jpg",
+  },
+
   /** Product icons, banners, and category images */
   products: {
     heroBanner: "/images/products/products_hero_banner.png",

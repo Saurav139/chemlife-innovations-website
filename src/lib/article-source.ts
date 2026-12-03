@@ -3,6 +3,7 @@ import { articleSlug } from "@/lib/articles";
 import { FALLBACK_INSIGHTS, type InsightItem } from "@/lib/insights";
 import { WORDPRESS_SITE } from "@/lib/insights-store/sources";
 import { htmlToText, isUnedited } from "@/lib/insights-store/text";
+import { siteArticle } from "@/lib/site-articles";
 
 // Server only. An article's page shows the article as it stands on WordPress, formatting included (sub-headings,
 // bold text, tables, pictures), so a change made there reaches the page. The Insights inbox keeps plain text only, so
@@ -39,6 +40,9 @@ async function wordpressHtml(slug: string): Promise<string | null> {
  *  text was rewritten in the Insights inbox (the page then shows what the moderator wrote). */
 export async function formattedArticle(article: InsightItem): Promise<ArticleHtml | null> {
   const slug = articleSlug(article.linkUrl);
+  // An article written on this site has its formatted text in the code: nothing to read from WordPress.
+  const own = siteArticle(slug);
+  if (own) return { html: own.html, startsWithImage: /^\s*<figure>\s*<img\b/.test(own.html) };
   const source = slug ? await wordpressHtml(slug) : null;
   if (!slug || !source) return null;
   const builtIn = FALLBACK_INSIGHTS.blogs.find((item) => articleSlug(item.linkUrl) === slug)?.content;
