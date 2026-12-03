@@ -109,7 +109,7 @@ export default function ProductsPage() {
 
   return (
     <VariantProvider>
-      <Header />
+      <Header over="photo" />
 
       <main id="main" tabIndex={-1} className="bg-slate-50/50 min-h-screen text-brand-navy">
         {/* Card animations follow the visitor's "reduce motion" setting */}

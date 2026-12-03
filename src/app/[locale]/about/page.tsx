@@ -22,11 +22,12 @@ export default function AboutPage() {
   const href = useHref();
   return (
     <VariantProvider>
-      <Header />
+      <Header over="photo" />
 
-      <main id="main" tabIndex={-1} className="overflow-x-clip bg-brand-navy min-h-screen pt-32">
-        {/* A plain section, not a fade-in: it's the first screen, so it shows without waiting for the page's JavaScript. */}
-        <section className="py-10 md:py-16 lg:py-20 text-white relative overflow-hidden flex items-center">
+      <main id="main" tabIndex={-1} className="overflow-x-clip bg-brand-navy min-h-screen">
+        {/* A plain section, not a fade-in: it's the first screen, so it shows without waiting for the page's JavaScript.
+            Its top padding leaves room for the header: the photo runs up behind it while it is see-through. */}
+        <section className="pt-42 pb-10 md:pt-48 md:pb-16 lg:pt-52 lg:pb-20 text-white relative overflow-hidden flex items-center">
           <div className="absolute inset-0 z-0">
             <Image
               src={Images.heroes.about}

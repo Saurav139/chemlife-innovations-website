@@ -13,7 +13,7 @@ function useActiveHeading(ids: string[]): string | null {
     const elements = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
     if (elements.length === 0) return;
     const pick = () => {
-      // The header is 8rem tall; a heading counts as reached once it's just below it.
+      // A heading counts as reached once it's a little below the header (7rem tall), where a jump to it stops (9rem).
       const line = 8 * 16 + 24;
       let current: string | null = null;
       for (const el of elements) {

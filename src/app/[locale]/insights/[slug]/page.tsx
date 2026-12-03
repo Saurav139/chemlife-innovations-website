@@ -103,7 +103,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
     <VariantProvider>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(posting)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />
-      <Header />
+      <Header over="band" />
 
       <main id="main" tabIndex={-1} className="bg-white min-h-screen text-brand-navy">
         <section className="pt-40 md:pt-44 pb-10 md:pb-14 bg-brand-navy text-white">

@@ -20,7 +20,14 @@ const NAV = [
   { key: "contact", href: "/contact" },
 ] as const;
 
-export default function Header() {
+/** The bar and the logo are the same size at every scroll position, and the bar is always on screen: the logo is 104px
+ *  tall, the smallest its name can be read at, and the bar is 112px, the logo with 4px clear above and below it.
+ *
+ *  `over`: what the page opens on, under the header. Given, the header is see-through until the page is scrolled, so
+ *  the top of the page shows behind the menu instead of being cut off by a white bar: "photo" for a picture (the menu
+ *  gets a soft shade behind it), "band" for a plain dark band (which needs none). Left out, on the pages with a light
+ *  top, the header is the white bar throughout. */
+export default function Header({ over }: { over?: "photo" | "band" }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme } = useTheme();
@@ -58,35 +65,54 @@ export default function Header() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
+    // A page reloaded part-way down starts scrolled.
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // See-through: before any scrolling, with the phone menu shut. The menu's words turn white; over a picture they
+  // sit on a soft shade down from the top of the screen, which keeps them readable on the brighter photos.
+  const clear = !!over && !scrolled && !mobileOpen;
+  // Staging's design previews pin their own bars 128px down, so there the bar is 128px tall, as it was.
+  const tall = pathname.startsWith("/previews");
+
   return (
     <header
-      className={`fixed top-0 left-0 w-full ${mobileOpen ? "z-[55]" : "z-50"} transition-all duration-300 bg-white ${
+      className={`fixed top-0 left-0 w-full ${mobileOpen ? "z-[55]" : "z-50"} transition-all duration-300 ${clear ? "bg-transparent" : "bg-white"} ${
         scrolled ? "shadow-lg shadow-black/10" : ""
       }`}
     >
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex items-center justify-between gap-6 h-32">
+      {over === "photo" && (
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/70 via-black/45 to-transparent transition-opacity duration-300 ${clear ? "opacity-100" : "opacity-0"}`} />
+      )}
+      <div className="relative max-w-[1200px] mx-auto px-6">
+        <div className={`flex items-center justify-between gap-6 ${tall ? "h-32" : "h-28"}`}>
           {/* The logo file is mostly empty margin: the flask and name fill 60% of its width and 78% of its height.
               The margins are cropped away here (the box shows the file's 650×836 middle), so the mark itself is
               nearly the full height of the header and lines up with the page's left edge. */}
-          <a href={href("/")} className="relative block h-26 aspect-[650/836] flex-shrink-0 overflow-hidden">
-            <Image
-              src={Images.branding.logo}
-              alt="ChemLife Innovations"
-              width={1021}
-              height={1024}
-              sizes="150px"
-              loading="eager"
-              className="absolute max-w-none h-auto mix-blend-multiply"
-              style={{ width: "157.08%", left: "-28.46%", top: "-10.77%" }}
-            />
-          </a>
+          <div className="relative flex-shrink-0 self-stretch flex items-center">
+            {/* The logo is only ever shown on white: while the header is see-through it keeps a white tab of its own,
+                the height of the header, which the white bar takes in once the page is scrolled. */}
+            {over && (
+              <span aria-hidden="true" className={`absolute -inset-x-3.5 inset-y-0 rounded-b-2xl bg-white transition-shadow duration-300 ${clear ? "shadow-lg shadow-black/30" : ""}`} />
+            )}
+            <a href={href("/")} className="relative block h-26 aspect-[650/836] overflow-hidden">
+              <Image
+                src={Images.branding.logo}
+                alt="ChemLife Innovations"
+                width={1021}
+                height={1024}
+                sizes="150px"
+                loading="eager"
+                className="absolute max-w-none h-auto mix-blend-multiply"
+                style={{ width: "157.08%", left: "-28.46%", top: "-10.77%" }}
+              />
+            </a>
+          </div>
 
-          <nav className={`hidden items-center ${compact ? `xl:flex ${showPreviews ? "gap-2" : "gap-3.5"}` : `lg:flex ${showPreviews ? "gap-3 xl:gap-7" : "gap-7 xl:gap-10"}`}`}>
+          {/* Over a picture the keyboard outline is white (the logo, on its white tab, keeps the usual one). */}
+          <nav className={`hidden items-center ${clear ? "[&_:focus-visible]:outline-white" : ""} ${compact ? `xl:flex ${showPreviews ? "gap-2" : "gap-3.5"}` : `lg:flex ${showPreviews ? "gap-3 xl:gap-7" : "gap-7 xl:gap-10"}`}`}>
             {navLinks.map((link) => {
               const isActive =
                 pathname === link.path || (pathname.startsWith(link.path) && link.path !== "/");
@@ -97,9 +123,11 @@ export default function Header() {
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`${locale === "en" ? "text-[17px] xl:text-[19px]" : compact ? "text-[14px]" : "text-[16px] xl:text-[17px]"} whitespace-nowrap font-semibold transition-colors ${compact ? "" : "tracking-wide"} ${
-                    isActive
-                      ? "text-brand-orange-aa"
-                      : "text-brand-navy hover:text-brand-orange-aa"
+                    clear
+                      ? `text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.55)] underline-offset-8 decoration-2 ${isActive ? "underline decoration-brand-orange" : "hover:underline decoration-white/70"}`
+                      : isActive
+                        ? "text-brand-orange-aa"
+                        : "text-brand-navy hover:text-brand-orange-aa"
                   }`}
                 >
                   {link.label}
@@ -110,17 +138,17 @@ export default function Header() {
               <a
                 href="/previews"
                 title="Design previews"
-                className="shrink-0 whitespace-nowrap rounded-full border-2 border-brand-orange px-3 py-1 text-[14px] font-semibold text-brand-orange-aa transition-colors hover:bg-brand-orange-aa hover:text-white"
+                className={`shrink-0 whitespace-nowrap rounded-full border-2 px-3 py-1 text-[14px] font-semibold transition-colors ${clear ? "border-brand-orange-aa bg-brand-orange-aa text-white hover:bg-white hover:text-brand-orange-aa" : "border-brand-orange text-brand-orange-aa hover:bg-brand-orange-aa hover:text-white"}`}
               >
                 Previews
               </a>
             )}
-            <LanguageSwitcher />
+            <LanguageSwitcher onDark={clear} />
           </nav>
 
           {/* Phones and tablets: a way into the AI experts' chat that sits in the header, so it's easy to spot
               and covers nothing. Laptops get the labelled chat bubble instead. Hidden on the chat pages themselves. */}
-          <div className={`${compact ? "xl:hidden" : "lg:hidden"} flex items-center gap-3 -mr-2.5`}>
+          <div className={`${compact ? "xl:hidden" : "lg:hidden"} flex items-center gap-3 -mr-2.5 ${clear ? "[&_:focus-visible]:outline-white" : ""}`}>
           {!onChat && (
             <a
               href={href("/chat")}
@@ -141,13 +169,13 @@ export default function Header() {
             aria-label={t.nav.menu}
           >
             <span
-              className={`block w-6 h-0.5 transition-all bg-brand-navy ${mobileOpen ? "rotate-45 translate-y-2" : ""}`}
+              className={`block w-6 h-0.5 transition-all ${clear ? "bg-white shadow-[0_1px_3px_rgb(0_0_0/0.5)]" : "bg-brand-navy"} ${mobileOpen ? "rotate-45 translate-y-2" : ""}`}
             />
             <span
-              className={`block w-6 h-0.5 transition-all bg-brand-navy ${mobileOpen ? "opacity-0" : ""}`}
+              className={`block w-6 h-0.5 transition-all ${clear ? "bg-white shadow-[0_1px_3px_rgb(0_0_0/0.5)]" : "bg-brand-navy"} ${mobileOpen ? "opacity-0" : ""}`}
             />
             <span
-              className={`block w-6 h-0.5 transition-all bg-brand-navy ${mobileOpen ? "-rotate-45 -translate-y-2" : ""}`}
+              className={`block w-6 h-0.5 transition-all ${clear ? "bg-white shadow-[0_1px_3px_rgb(0_0_0/0.5)]" : "bg-brand-navy"} ${mobileOpen ? "-rotate-45 -translate-y-2" : ""}`}
             />
           </button>
           </div>
@@ -156,7 +184,7 @@ export default function Header() {
 
        {mobileOpen && (
           // Fills the screen below the header (above the chat and search buttons), and scrolls itself if it's taller.
-          <div id="mobile-menu" className={`${compact ? "xl:hidden" : "lg:hidden"} bg-white border-t border-brand-navy/10 h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain`}>
+          <div id="mobile-menu" className={`${compact ? "xl:hidden" : "lg:hidden"} bg-white border-t border-brand-navy/10 ${tall ? "h-[calc(100dvh-8rem)]" : "h-[calc(100dvh-7rem)]"} overflow-y-auto overscroll-contain`}>
             <div className="max-w-[1200px] mx-auto px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {navLinks.map((link) => {
                 const isActive =

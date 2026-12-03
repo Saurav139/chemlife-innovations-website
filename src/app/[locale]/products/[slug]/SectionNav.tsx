@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 // there it stays in place.
 
 /** The site header's height: the bar stops under it. */
-const HEADER = 128;
+const HEADER = 112;
 /** Where a section counts as "being read": just under the header and this bar. */
 const READING_LINE = HEADER + 56 + 48;
 
@@ -79,7 +79,7 @@ export default function SectionNav({ label, sections, cta }: { label: string; se
   }, [active]);
 
   return (
-    <nav ref={nav} aria-label={label} className="relative z-30 border-b border-cl-charcoal/10 bg-white/95 backdrop-blur-sm md:sticky md:top-32">
+    <nav ref={nav} aria-label={label} className="relative z-30 border-b border-cl-charcoal/10 bg-white/95 backdrop-blur-sm md:sticky md:top-28">
       <div ref={row} className="mx-auto flex max-w-[1200px] items-center gap-6 px-6">
         {/* Links that still don't fit scroll sideways; the fading edge shows there are more. */}
         <ul ref={list} className="relative flex flex-1 gap-x-7 overflow-x-auto overflow-y-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [scrollbar-width:none] lg:gap-x-8">

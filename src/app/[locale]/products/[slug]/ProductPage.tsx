@@ -38,8 +38,8 @@ type Row = readonly [string, string];
 
 const wrap = "mx-auto max-w-[1200px] px-6";
 const pad = "py-16 md:py-24";
-// A link to a section stops below the 128px header, and below the 56px bar that follows from tablet width up.
-const anchor = "scroll-mt-36 md:scroll-mt-48";
+// A link to a section stops below the 112px header, and below the 56px bar that follows from tablet width up.
+const anchor = "scroll-mt-32 md:scroll-mt-44";
 const eyebrow = "font-display text-xs font-bold uppercase tracking-[0.16em]";
 const h2 = "font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.02em]";
 const h3 = "font-display text-xl font-bold leading-snug tracking-[-0.01em] text-cl-blue md:text-2xl";
@@ -268,10 +268,11 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
   return (
     <VariantProvider>
       <style>{BRAND_CHROME}</style>
-      <Header />
+      <Header over="band" />
 
-      <main id="main" tabIndex={-1} className="bg-white pt-32 text-cl-charcoal">
-        {/* The product at a glance. Shown at once (no fade-in): its picture is the page's largest paint. */}
+      <main id="main" tabIndex={-1} className="bg-white text-cl-charcoal">
+        {/* The product at a glance. Shown at once (no fade-in): its picture is the page's largest paint. Its top
+            padding leaves room for the header: the blue band runs up behind it while it is see-through. */}
         <div className={`relative isolate overflow-hidden bg-cl-blue text-white ${onDark}`}>
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(70%_110%_at_92%_0%,#215f9f_0%,rgb(19_68_124/0)_62%)]" />
           {/* Rings like the clear zones on a test plate, behind the picture. */}
@@ -281,7 +282,7 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
             ))}
           </svg>
 
-          <div className={`${wrap} grid items-center gap-x-14 gap-y-10 pb-28 pt-9 md:pb-36 md:pt-12 lg:grid-cols-12`}>
+          <div className={`${wrap} grid items-center gap-x-14 gap-y-10 pb-28 pt-41 md:pb-36 md:pt-44 lg:grid-cols-12`}>
             <div className="lg:col-span-7">
               <nav aria-label="Breadcrumb" className="text-sm text-white/80">
                 <Link href={href("/products")} className="tap-target underline-offset-4 hover:text-white hover:underline">
@@ -459,7 +460,7 @@ export default function ProductPage({ locale, messages, index, faqs }: { locale:
           <section id="how-it-works" aria-labelledby="how-it-works-title" className={`${anchor} ${pad} bg-cl-neutral`}>
             <div className={`${wrap} grid gap-x-16 gap-y-10 lg:grid-cols-12`}>
               <div className="lg:col-span-4">
-                <div className="lg:sticky lg:top-56">
+                <div className="lg:sticky lg:top-52">
                   <Head n={n("how-it-works")} kicker={p.modeOfAction}>
                     <span id="how-it-works-title">{d.mechanism}</span>
                   </Head>

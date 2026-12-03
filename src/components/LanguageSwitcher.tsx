@@ -26,8 +26,9 @@ function remember(l: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
 }
 
-/** English · ಕನ್ನಡ · हिन्दी · বাংলা · मराठी · తెలుగు · தமிழ். A drop-down in the desktop header, a row of links in the mobile menu (`inline`). */
-export default function LanguageSwitcher({ inline = false }: { inline?: boolean }) {
+/** English · ಕನ್ನಡ · हिन्दी · বাংলা · मराठी · తెలుగు · தமிழ். A drop-down in the desktop header (`onDark`: white, for when
+ *  the header is see-through over a photo or a dark band), a row of links in the mobile menu (`inline`). */
+export default function LanguageSwitcher({ inline = false, onDark = false }: { inline?: boolean; onDark?: boolean }) {
   const locale = useLocale();
   const t = useT();
   const pathname = usePathname() ?? "/";
@@ -81,7 +82,7 @@ export default function LanguageSwitcher({ inline = false }: { inline?: boolean 
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={`${t.nav.language}: ${LOCALE_NAMES[locale]}`}
-        className="flex items-center gap-1.5 rounded-full border-2 border-brand-navy/15 px-3 py-1.5 text-[15px] font-semibold text-brand-navy transition-colors hover:border-brand-orange hover:text-brand-orange-aa cursor-pointer"
+        className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[15px] font-semibold transition-colors cursor-pointer ${onDark ? "border-white/60 bg-black/20 text-white hover:border-white hover:bg-black/40" : "border-brand-navy/15 text-brand-navy hover:border-brand-orange hover:text-brand-orange-aa"}`}
       >
         <Globe />
         <span className="whitespace-nowrap">{LOCALE_NAMES[locale]}</span>

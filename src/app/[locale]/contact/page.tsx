@@ -298,7 +298,7 @@ export default function ContactPage() {
 
   return (
     <VariantProvider>
-      <Header />
+      <Header over="photo" />
 
       <main id="main" tabIndex={-1} className="bg-white min-h-screen text-brand-navy">
         {/* A plain section, not a fade-in: it's the first screen, so it shows without waiting for the page's JavaScript. */}

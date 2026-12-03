@@ -27,7 +27,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
   await englishOnly(params);
   return (
     <VariantProvider>
-      <Header />
+      <Header over="band" />
 
       <main id="main" tabIndex={-1} className="bg-white min-h-screen text-brand-navy">
         <section className="pt-40 md:pt-44 pb-10 md:pb-16 lg:pb-20 bg-brand-navy text-white">

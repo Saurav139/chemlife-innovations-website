@@ -18,7 +18,7 @@ import SiteSearch from "@/components/SiteSearch";
 export default function Home() {
   return (
     <VariantProvider>
-      <Header />
+      <Header over="photo" />
       <MotionConfig reducedMotion="user">
         <main id="main" tabIndex={-1}>
           <HeroVariantA />

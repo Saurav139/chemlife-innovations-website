@@ -87,7 +87,7 @@ export default async function TopicPage({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(collection)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />
       {questions.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faq)} />}
-      <Header />
+      <Header over="band" />
 
       <main id="main" tabIndex={-1} className="bg-white min-h-screen text-brand-navy">
         <section className="pt-40 md:pt-44 pb-10 md:pb-14 bg-brand-navy text-white">

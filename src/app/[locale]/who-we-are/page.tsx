@@ -140,7 +140,7 @@ export default function WhoWeArePage() {
 
   return (
     <VariantProvider>
-      <Header />
+      <Header over="band" />
 
       <main id="main" tabIndex={-1} className="bg-white min-h-screen text-brand-navy">
         {/* Cover: the heading and lead sentence, with the contents on the right. */}

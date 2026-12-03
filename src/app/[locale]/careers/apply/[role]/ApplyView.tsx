@@ -321,7 +321,7 @@ export default function ApplyView({ roleId, ...careers }: CareersProps & { roleI
 
   return (
     <VariantProvider>
-      <Header />
+      <Header over="band" />
 
       <main id="main" tabIndex={-1} className="bg-gray-50 min-h-screen text-brand-navy">
         <section className="bg-brand-navy text-white pt-40 md:pt-44 pb-24 md:pb-28">

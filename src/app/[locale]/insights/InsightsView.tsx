@@ -237,7 +237,7 @@ export default function InsightsView({ blogs, podcasts, videos, initialFilters =
 
   return (
     <VariantProvider>
-      <Header />
+      <Header over="photo" />
 
       <main id="main" tabIndex={-1} className="bg-white min-h-screen text-brand-navy">
         {/* Hero and Featured are plain sections: they're in the first screen, so they show without waiting for a fade-in.
