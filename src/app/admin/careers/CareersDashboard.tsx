@@ -15,6 +15,8 @@ interface Props {
   total: number;
   /** True once the dashboard holds all it can, and new applications are being turned away. */
   full: boolean;
+  /** True on the staging site in demo mode, where there's no sign-in (and so nothing to sign out of). */
+  demo: boolean;
 }
 
 // Each use adds its own display class, so some can be hidden on narrow screens.
@@ -22,7 +24,7 @@ const quiet = "items-center min-h-10 px-3 rounded-full text-sm font-semibold whi
 
 type Tab = "applications" | "roles";
 
-export default function CareersDashboard({ builtIn, roles, applications, total, full }: Props) {
+export default function CareersDashboard({ builtIn, roles, applications, total, full, demo }: Props) {
   const [tab, setTab] = useState<Tab>("applications");
   // Kept here so the tab's count stays right as applications are read, moved on or deleted.
   const [received, setReceived] = useState({ applications, total, full });
@@ -54,12 +56,21 @@ export default function CareersDashboard({ builtIn, roles, applications, total, 
             <a href="/careers" target="_blank" rel="noopener" className={`hidden md:inline-flex ${quiet} text-teal-aa hover:bg-teal-50`}>
               View the Careers page ↗
             </a>
-            <button type="button" onClick={signOut} className={`inline-flex ${quiet} text-slate-600 hover:bg-slate-100 cursor-pointer`}>
-              Sign out
-            </button>
+            {!demo && (
+              <button type="button" onClick={signOut} className={`inline-flex ${quiet} text-slate-600 hover:bg-slate-100 cursor-pointer`}>
+                Sign out
+              </button>
+            )}
           </div>
         </div>
       </header>
+
+      {demo && (
+        <p className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm text-center px-4 py-2">
+          <strong>Demo:</strong> no sign-in on this staging site, so anyone who can open it can read, download and delete these
+          applications. Use test applications only. The live site always asks for a password.
+        </p>
+      )}
 
       <main className="max-w-[860px] mx-auto px-4 sm:px-6 py-6">
         {/* Arrow keys move between the two tabs, as screen readers expect; Tab goes on into the open one. */}

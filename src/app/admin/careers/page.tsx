@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { ADMIN_COOKIE, adminConfigured, validSession } from "@/lib/admin-auth";
 import { INTERNSHIP_ROLES } from "@/lib/catalog";
 import { ROLE_PICTURES } from "@/lib/careers";
+import { careersDemo } from "@/lib/careers-admin";
 import { listApplications } from "@/lib/careers-applications";
 import { readCareers } from "@/lib/careers-store";
 import { getMessages } from "@/i18n/messages";
@@ -15,9 +16,11 @@ export const metadata: Metadata = { title: "Careers dashboard | ChemLife Innovat
 
 // The dashboard for reading applications and for opening, closing, adding and changing internships. Same sign-in and database as the Insights inbox.
 export default async function CareersDashboardPage() {
-  // Always behind the password, even where the Insights inbox is open for a demo: this page shows applicants' details.
+  // On the staging site in demo mode the dashboard opens without the password (see src/lib/careers-admin.ts). The
+  // live site always asks for it.
+  const demo = careersDemo((await headers()).get("host") ?? "");
   const missing = [
-    !adminConfigured() && "ADMIN_PASSWORD (the password to sign in with)",
+    !adminConfigured() && !demo && "ADMIN_PASSWORD (the password to sign in with)",
     !storeConfigured() && "DATABASE_URL (the MySQL database that keeps the applications and the internships)",
   ].filter(Boolean) as string[];
   if (missing.length) {
@@ -30,7 +33,7 @@ export default async function CareersDashboardPage() {
     );
   }
 
-  if (!validSession((await cookies()).get(ADMIN_COOKIE)?.value)) {
+  if (!demo && !validSession((await cookies()).get(ADMIN_COOKIE)?.value)) {
     return <AdminLogin title="Careers dashboard" blurb="Read applications and manage the internships on the Careers page." />;
   }
 
@@ -47,7 +50,7 @@ export default async function CareersDashboardPage() {
       requirements: english[i].requirements,
       picture: ROLE_PICTURES[i] ?? ROLE_PICTURES[0],
     }));
-    return <CareersDashboard builtIn={builtIn} roles={state} applications={received.applications} total={received.total} full={received.full} />;
+    return <CareersDashboard builtIn={builtIn} roles={state} applications={received.applications} total={received.total} full={received.full} demo={demo} />;
   } catch (error) {
     console.error("Roles dashboard: database error", error);
     const problem = databaseProblem(error);
