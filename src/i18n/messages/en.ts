@@ -107,6 +107,7 @@ const en = {
     news: {
       kicker: "Forbes India presents DGEMS 2026",
       headline: ["Among the Select 200", "Companies with Global", "Business Potential"],
+      reason: "Recognised for innovation depth & export potential",
       readMore: "Read more",
       about: "ChemLife in the DGEMS 2026 Select 200",
       alt: "The Select 200 eXtrepreneurs card from Forbes India and D Globalist for DGEMS 2026, with portraits of ChemLife's Dr. Radhakrishna P M, Dr. Sharadamma K C and Sneha Radhakrishna",
@@ -268,7 +269,7 @@ const en = {
         },
         {
           title: "DGEMS 2026 Select 200",
-          description: "Named among the Select 200 companies with global business potential at DGEMS 2026, the D Globalist Entrepreneur Mobility Summit presented by Forbes India.",
+          description: "Named among the Select 200 companies with global business potential at DGEMS 2026, the D Globalist Entrepreneur Mobility Summit presented by Forbes India. Recognised for innovation depth and export potential.",
         },
       ],
     },

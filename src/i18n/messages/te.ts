@@ -105,6 +105,7 @@ const te: Messages = {
     news: {
       kicker: "Forbes India presents DGEMS 2026",
       headline: ["ప్రపంచ సామర్థ్యం గల", "సెలెక్ట్ 200 కంపెనీలలో", "ఒకటి"],
+      reason: "ఆవిష్కరణ లోతు మరియు ఎగుమతి సామర్థ్యానికి గుర్తింపు",
       readMore: "ఇంకా చదవండి",
       about: "DGEMS 2026 సెలెక్ట్ 200లో ChemLife",
       alt: "DGEMS 2026 కోసం Forbes India మరియు D Globalist అందించిన సెలెక్ట్ 200 eXtrepreneurs కార్డు, ChemLife కు చెందిన Dr. Radhakrishna P M, Dr. Sharadamma K C మరియు Sneha Radhakrishna చిత్రాలతో",
@@ -266,7 +267,7 @@ const te: Messages = {
         },
         {
           title: "DGEMS 2026 సెలెక్ట్ 200",
-          description: "Forbes India సమర్పించే D Globalist Entrepreneur Mobility Summit, DGEMS 2026 లో ప్రపంచ వ్యాపార సామర్థ్యం గల సెలెక్ట్ 200 కంపెనీలలో ఒకటిగా ఎంపిక.",
+          description: "Forbes India సమర్పించే D Globalist Entrepreneur Mobility Summit, DGEMS 2026 లో ప్రపంచ వ్యాపార సామర్థ్యం గల సెలెక్ట్ 200 కంపెనీలలో ఒకటిగా ఎంపిక. ఆవిష్కరణ లోతు మరియు ఎగుమతి సామర్థ్యానికి గుర్తింపు.",
         },
       ],
     },

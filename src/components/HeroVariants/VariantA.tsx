@@ -258,10 +258,10 @@ export default function HeroVariantA() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.6, ease: [0.25, 0.1, 0, 1] }}
-                className="mb-5 sm:mb-8 short:mb-5 short-phone:mb-4"
+                className="mb-5 sm:mb-8 short:mb-5 short-phone:mb-3"
               >
                 {/* Who gave the recognition, above the headline that says what it is. */}
-                <p className="inline-flex items-center gap-2 mb-3 sm:mb-5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[length:clamp(9px,2.9vw,11px)] sm:text-xs 2xl:text-sm font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-white backdrop-blur-sm">
+                <p className="inline-flex items-center gap-2 mb-3 sm:mb-5 short-phone:mb-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[length:clamp(9px,2.9vw,11px)] sm:text-xs 2xl:text-sm font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-white backdrop-blur-sm">
                   <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
                   {t.home.news.kicker}
                 </p>
@@ -271,6 +271,12 @@ export default function HeroVariantA() {
                   {t.home.news.headline[0]}<br />
                   <span className="text-brand-orange">{t.home.news.headline[1]}</span><br />
                   {t.home.news.headline[2]}
+                </p>
+                {/* What the list recognised, under the headline. Beside the photo card it is no wider than the headline
+                    ("w-0 min-w-full": it adds nothing to the column's width, so the card keeps its room); above the
+                    card it may run the screen's width, to stay on one line. */}
+                <p className="landscape:w-0 landscape:min-w-full mt-2 sm:mt-4 text-[length:clamp(11.5px,3.5vw,14px)] sm:text-base xl:text-lg leading-snug text-white/75">
+                  {t.home.news.reason}
                 </p>
               </motion.div>
               ) : (
