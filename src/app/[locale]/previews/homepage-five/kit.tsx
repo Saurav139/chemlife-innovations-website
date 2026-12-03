@@ -25,6 +25,7 @@ export const AWARDS = [
   { logo: Images.awards.elevate2019, organization: "Government of Karnataka", year: "2019" },
   { logo: Images.awards.azadiTop75, organization: "Dept. of Animal Husbandry & Dairying, with CII", year: "" },
   { logo: Images.awards.climateLaunchpad, organization: "ClimateLaunchpad", year: "" },
+  { logo: Images.awards.dgemsSelect200, organization: "Forbes India and D Globalist", year: "2026" },
 ];
 
 // Quotes stay in the words our partners wrote them, in English.
