@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import NaturalInsightImage from "@/components/NaturalInsightImage";
-import { articlePath } from "@/lib/articles";
+import { articlePath, articleSlug } from "@/lib/articles";
 import type { InsightItem } from "@/lib/insights";
 import { topicName } from "@/lib/insight-topics";
 import { instagramEmbedUrl, instagramPostId } from "@/lib/insights-store/text";
@@ -50,7 +50,8 @@ export function insightTag(item: Pick<InsightItem, "type" | "linkUrl">): Insight
   if (item.type !== "Blog") return item.type;
   let host = "";
   try { host = new URL(item.linkUrl ?? "").hostname; } catch {}
-  if (host.endsWith("wordpress.com")) return "Blog";
+  // WordPress articles, and the articles written on this site itself.
+  if (host.endsWith("wordpress.com") || articleSlug(item.linkUrl)) return "Blog";
   if (host.endsWith("linkedin.com")) return "LinkedIn";
   if (host.endsWith("instagram.com")) return "Instagram";
   return "Article";

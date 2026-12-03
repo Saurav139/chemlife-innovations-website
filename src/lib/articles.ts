@@ -1,13 +1,17 @@
 // Blog articles get their own page on this site, /insights/<slug>, so they're read (and found by search engines) here
 // rather than on WordPress. The slug is the last part of the article's WordPress address, so it never changes.
+// Articles written on this site itself (src/lib/site-articles.ts) carry their own page's address instead.
 
 const WORDPRESS_UPLOADS = "https://chemlifeinnovations.wordpress.com/wp-content/uploads/";
+const SITE_HOST = "chemlifeinnovations.com";
 
-/** The article's slug, from its WordPress address; null for anything that isn't a WordPress article. */
+/** The article's slug, from its WordPress address (or, for an article written on this site, its own page's);
+ *  null for anything that is neither. */
 export function articleSlug(linkUrl?: string): string | null {
   let url: URL;
   try { url = new URL(linkUrl ?? ""); } catch { return null; }
-  if (!url.hostname.endsWith("wordpress.com")) return null;
+  const own = url.hostname.replace(/^www\./, "") === SITE_HOST && /^\/insights\/[^/]+\/?$/.test(url.pathname);
+  if (!own && !url.hostname.endsWith("wordpress.com")) return null;
   const slug = url.pathname.split("/").filter(Boolean).pop()?.toLowerCase();
   return slug && /^[a-z0-9-]+$/.test(slug) ? slug : null;
 }
