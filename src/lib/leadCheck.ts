@@ -32,6 +32,9 @@ export interface LeadCheckResult {
   companySummary: string;
   recentNews: string;
   talkingPoints: string[];
+  /** Products from the site's catalogue that fit what the sender asked for; empty when none does. Checks made
+   *  before the catalogue was added have none. */
+  suggestedProducts: string[];
   replySubject: string;
   /** The drafted reply, for the team to review and send themselves. "No reply recommended." for spam. */
   replyEmail: string;
@@ -64,12 +67,17 @@ export const RESULT_SCHEMA = {
     companySummary: { type: "string" },
     recentNews: { type: "string", description: "Dated items with source URLs, or 'None found'" },
     talkingPoints: { type: "array", items: { type: "string" } },
+    suggestedProducts: {
+      type: "array",
+      items: { type: "string" },
+      description: "Names of catalogue products that fit the inquiry, exactly as the catalogue spells them, best fit first. Empty if none fits or the sender is not a lead.",
+    },
     replySubject: { type: "string" },
     replyEmail: { type: "string" },
   },
   required: [
     "verification", "verificationNotes", "company", "score", "tier", "reason", "companySummary", "recentNews",
-    "talkingPoints", "replySubject", "replyEmail",
+    "talkingPoints", "suggestedProducts", "replySubject", "replyEmail",
   ],
   additionalProperties: false,
 } as const;
@@ -77,6 +85,12 @@ export const RESULT_SCHEMA = {
 const TEXT_FIELDS = ["verificationNotes", "company", "reason", "companySummary", "recentNews", "replySubject", "replyEmail"] as const;
 /** Longest text kept per field; the model is asked for far less. */
 const FIELD_LIMIT = 6000;
+
+/** The non-empty strings in a list, trimmed; [] for anything that isn't a list. */
+function strings(value: unknown, longest: number, most: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && item.trim() !== "").map((item) => item.trim().slice(0, longest)).slice(0, most);
+}
 
 /** A check result read back from Claude or the database, or null if it isn't one. */
 export function parseResult(value: unknown): LeadCheckResult | null {
@@ -91,7 +105,8 @@ export function parseResult(value: unknown): LeadCheckResult | null {
     verification: v.verification as Verification,
     tier: v.tier as Tier,
     score: Math.min(10, Math.max(1, Math.round(v.score))),
-    talkingPoints: v.talkingPoints.filter((p): p is string => typeof p === "string" && p.trim() !== "").map((p) => p.trim().slice(0, 1000)).slice(0, 12),
+    talkingPoints: strings(v.talkingPoints, 1000, 12),
+    suggestedProducts: strings(v.suggestedProducts, 100, 6),
     verificationNotes: text("verificationNotes"),
     company: text("company"),
     reason: text("reason"),
@@ -131,6 +146,7 @@ export function checkEmail(form: ContactMessage, result: LeadCheckResult): { sub
     result.reason,
   ];
   if (result.companySummary) lines.push("", "COMPANY", result.companySummary);
+  if (result.suggestedProducts.length) lines.push("", "PRODUCTS THAT FIT", result.suggestedProducts.join(", "));
   if (result.talkingPoints.length) lines.push("", "TALKING POINTS", ...result.talkingPoints.map((point) => `- ${point}`));
   if (result.recentNews) lines.push("", "RECENT NEWS", result.recentNews);
   if (replyAdvised(result)) {

@@ -64,7 +64,7 @@ test('CSV quotes commas, quotes and line breaks, and defuses spreadsheet formula
 test('the CSV carries the lead check, and a "no reply" draft stays out of it', () => {
   const result = {
     verification: 'verified', verificationNotes: '', company: 'Asha Feeds', score: 8, tier: 'warm', reason: 'Feed mill.',
-    companySummary: '', recentNews: '', talkingPoints: [], replySubject: 'Re: Samples', replyEmail: 'Hi Asha',
+    companySummary: '', recentNews: '', talkingPoints: [], suggestedProducts: [], replySubject: 'Re: Samples', replyEmail: 'Hi Asha',
   };
   const checked = (over) => contact({ check: { status: 'done', at: at(2026, 11, 10), error: '', result: { ...result, ...over } } });
   const [header, good, spam, unchecked] = leads.contactCsv([checked(), checked({ verification: 'spam', replyEmail: 'No reply recommended.' }), contact({ check: null })]).split('\r\n');

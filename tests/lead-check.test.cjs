@@ -24,7 +24,7 @@ const check = load('src/lib/leadCheck.ts');
 const result = (over) => ({
   verification: 'verified', verificationNotes: 'Domain matches the company site.', company: 'Asha Feeds', score: 8, tier: 'warm',
   reason: 'Feed mill, scale unclear.', companySummary: 'Poultry feed mill in Karnataka.', recentNews: 'None found',
-  talkingPoints: ['Ask about monthly volume'], replySubject: 'Re: Samples', replyEmail: 'Hi Asha,\n\nThanks for writing.', ...over,
+  talkingPoints: ['Ask about monthly volume'], suggestedProducts: ['MaxDmold'], replySubject: 'Re: Samples', replyEmail: 'Hi Asha,\n\nThanks for writing.', ...over,
 });
 const form = { name: 'Asha Rao', email: 'asha@ashafeeds.example', phone: '', inquiryType: 'General Inquiry', subject: 'Samples', message: 'Please send samples.' };
 
@@ -37,6 +37,9 @@ test('a result needs every field, a known rating and a score from 1 to 10', () =
   assert.equal(check.parseResult(result({ score: 14 })).score, 10);
   assert.equal(check.parseResult(result({ score: 0 })).score, 1);
   assert.deepEqual(check.parseResult(result({ talkingPoints: ['  one ', 7, ''] })).talkingPoints, ['one']);
+  // A check saved before products were suggested has no list.
+  const { suggestedProducts, ...older } = result();
+  assert.deepEqual(check.parseResult(older).suggestedProducts, []);
 });
 
 test('the schema Claude fills in requires exactly the fields of a result', () => {
@@ -56,7 +59,7 @@ test('a check that has said "checking" for ten minutes can be started again', ()
 test('the team email carries the score, the findings and the draft, and says nothing was sent', () => {
   const email = check.checkEmail(form, result());
   assert.equal(email.subject, '[Lead check] 8/10 Warm, Verified: Samples');
-  for (const part of ['Asha Rao <asha@ashafeeds.example>', 'Score: 8/10 (Warm)', 'Domain matches the company site.', '- Ask about monthly volume', 'Subject: Re: Samples', 'Hi Asha,', 'nothing has been sent to the visitor']) {
+  for (const part of ['Asha Rao <asha@ashafeeds.example>', 'Score: 8/10 (Warm)', 'Domain matches the company site.', '- Ask about monthly volume', 'PRODUCTS THAT FIT\nMaxDmold', 'Subject: Re: Samples', 'Hi Asha,', 'nothing has been sent to the visitor']) {
     assert.ok(email.text.includes(part), `the email should include "${part}"`);
   }
 });
@@ -91,4 +94,12 @@ test("the sender's own site is offered for a company address, never for a free o
   assert.equal(senderSite('someone@gmail.com'), '');
   assert.equal(senderSite('someone@yahoo.co.in'), '');
   assert.equal(senderSite('x@bad domain'), '');
+});
+
+test('the check reads the product pages\' own data, and only names products the site has', () => {
+  const catalogue = fs.readFileSync(path.join(root, 'src/lib/leadCatalogue.ts'), 'utf8');
+  for (const source of ['@/lib/catalog', '@/lib/productData', '@/i18n/messages']) assert.ok(catalogue.includes(`from "${source}"`));
+  const run = fs.readFileSync(path.join(root, 'src/lib/leadCheckRun.ts'), 'utf8');
+  assert.ok(run.includes('result.suggestedProducts.map(knownProduct)'));
+  assert.ok(run.includes('<product_catalogue>'));
 });

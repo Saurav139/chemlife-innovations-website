@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { productPath } from "@/lib/catalog";
 import { TIER_LABEL, VERIFICATION_LABEL, checkInProgress, replyAdvised, type Tier, type Verification } from "@/lib/leadCheck";
 import type { ContactLead } from "@/lib/leads";
 
@@ -111,6 +112,20 @@ export default function LeadCheckPanel({ lead, available, onCheck, onRefresh }: 
             <Block title="Recent news" text={result.recentNews} />
           </div>
           <div className="space-y-3 min-w-0">
+            {result.suggestedProducts.length > 0 && (
+              <div>
+                <h4 className={HEADING}>Products that fit</h4>
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  {result.suggestedProducts.map((name) => (
+                    <li key={name}>
+                      <a href={productPath(name)} target="_blank" rel="noreferrer" className="inline-block rounded-full border border-teal-aa/40 bg-white px-3 py-1 text-sm font-semibold text-teal-aa hover:bg-teal-50">
+                        {name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {result.talkingPoints.length > 0 && (
               <div>
                 <h4 className={HEADING}>Talking points</h4>
