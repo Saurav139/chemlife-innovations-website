@@ -12,7 +12,7 @@ import { emailTeam } from "@/lib/teamEmail";
 //   2. scoring: the notes become the fixed set of fields in src/lib/leadCheck.ts, including a drafted reply
 // The result is kept with the message for the leads dashboard and emailed to the team. Nothing is sent to the visitor.
 
-const MODEL = process.env.LEAD_CHECK_MODEL || "claude-opus-5-5";
+const MODEL = process.env.LEAD_CHECK_MODEL || "claude-sonnet-5-5";
 // Claude often runs several searches or page reads in one step, so tight limits cut the research short.
 const MAX_SEARCHES = 6;
 const MAX_FETCHES = 5;
