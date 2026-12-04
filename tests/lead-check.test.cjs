@@ -24,9 +24,10 @@ const check = load('src/lib/leadCheck.ts');
 const result = (over) => ({
   verification: 'verified', verificationNotes: 'Domain matches the company site.', company: 'Asha Feeds', score: 8, tier: 'warm',
   reason: 'Feed mill, scale unclear.', companySummary: 'Poultry feed mill in Karnataka.', recentNews: 'None found',
-  talkingPoints: ['Ask about monthly volume'], suggestedProducts: ['MaxDmold'], replySubject: 'Re: Samples', replyEmail: 'Hi Asha,\n\nThanks for writing.', ...over,
+  talkingPoints: ['Ask about monthly volume'], suggestedProducts: ['MaxDmold'], confidence: 'high', nextStep: 'Call to confirm tonnage.',
+  sources: [{ title: 'Asha Feeds', url: 'https://ashafeeds.example/about' }], replyEnglish: '', replySubject: 'Re: Samples', replyEmail: 'Hi Asha,\n\nThanks for writing.', ...over,
 });
-const form = { name: 'Asha Rao', email: 'asha@ashafeeds.example', phone: '', inquiryType: 'General Inquiry', subject: 'Samples', message: 'Please send samples.' };
+const form = { name: 'Asha Rao', email: 'asha@ashafeeds.example', phone: '', company: '', country: '', inquiryType: 'General Inquiry', subject: 'Samples', message: 'Please send samples.' };
 
 test('a result needs every field, a known rating and a score from 1 to 10', () => {
   assert.deepEqual(check.parseResult(result()), result());
@@ -102,4 +103,30 @@ test('the check reads the product pages\' own data, and only names products the 
   const run = fs.readFileSync(path.join(root, 'src/lib/leadCheckRun.ts'), 'utf8');
   assert.ok(run.includes('result.suggestedProducts.map(knownProduct)'));
   assert.ok(run.includes('<product_catalogue>'));
+});
+
+test('older results and unsafe links are read safely', () => {
+  const { confidence, nextStep, sources, replyEnglish, ...older } = result();
+  const read = check.parseResult(older);
+  assert.equal(read.confidence, null);
+  assert.equal(read.nextStep, '');
+  assert.deepEqual(read.sources, []);
+  assert.equal(read.replyEnglish, '');
+  const links = check.parseResult(result({ sources: [
+    { title: 'Bad', url: 'javascript:alert(1)' }, { title: '', url: 'https://a.example/x' }, { title: 'Again', url: 'https://a.example/x' }, 'https://b.example', null,
+  ] })).sources;
+  assert.deepEqual(links, [{ title: 'a.example', url: 'https://a.example/x' }]);
+});
+
+test('the team email carries the next step, the sources and the English copy of a reply in another language', () => {
+  const { text } = check.checkEmail(form, result({ replyEmail: 'नमस्ते', replyEnglish: 'Hello' }));
+  for (const part of ['Next step: Call to confirm tonnage.', 'THE DRAFT IN ENGLISH\nHello', '- Asha Feeds: https://ashafeeds.example/about']) assert.ok(text.includes(part), part);
+});
+
+test('the check sends Claude no phone number, retries passing failures and keeps only links it saw', () => {
+  const run = fs.readFileSync(path.join(root, 'src/lib/leadCheckRun.ts'), 'utf8');
+  assert.ok(run.includes('`phone: ${phoneNote(form.phone)}`'));
+  assert.ok(!run.includes('`phone: ${form.phone}`'));
+  assert.ok(run.includes('result.sources.filter((source) => seen.includes(source.url))'));
+  assert.ok(run.includes('const reply = await turn(() => client.beta.messages.stream('));
 });

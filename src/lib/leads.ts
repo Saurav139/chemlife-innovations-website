@@ -1,6 +1,6 @@
 import type { ContactMessage } from "@/lib/contact";
 import type { DossierRequest } from "@/lib/dossier";
-import { TIER_LABEL, VERIFICATION_LABEL, replyAdvised, type LeadCheck } from "@/lib/leadCheck";
+import { TIER_LABEL, VERIFICATION_LABEL, replyAdvised, type LeadCheck, type Tier } from "@/lib/leadCheck";
 
 // The leads dashboard (/admin/leads): contact form messages and technical dossier downloads, as saved by
 // src/lib/leads-store.ts. Shared by the dashboard and its API routes; nothing here touches the database.
@@ -53,9 +53,21 @@ export interface LeadFilters {
   /** Inquiry type (contact) or interest (dossier), or "" for all. */
   type: string;
   status: "all" | "new" | "handled";
+  /** Contact messages only: the lead check's rating, "unchecked" for messages without a finished check, or "" for all. */
+  rating: "" | Tier | "unchecked";
 }
 
-export const NO_FILTERS: LeadFilters = { search: "", from: "", to: "", type: "", status: "all" };
+export const NO_FILTERS: LeadFilters = { search: "", from: "", to: "", type: "", status: "all", rating: "" };
+
+/** The lead check's score for a contact message, or null when it has none (and for dossier downloads). */
+export function leadScore(lead: Lead): number | null {
+  return "inquiryType" in lead ? lead.check?.result?.score ?? null : null;
+}
+
+/** Best leads first: by score, then newest. Leads without a score keep their order, after the scored ones. */
+export function byScore<T extends Lead>(leads: T[]): T[] {
+  return [...leads].sort((a, b) => (leadScore(b) ?? 0) - (leadScore(a) ?? 0));
+}
 
 /** Lower case without accents, so a search for "cafe" finds "café". */
 const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -66,7 +78,7 @@ export function leadType(lead: Lead): string {
 
 function searchable(lead: Lead): string {
   const fields = "inquiryType" in lead
-    ? [lead.name, lead.email, lead.phone, lead.inquiryType, lead.subject, lead.message, lead.note, lead.check?.result?.company ?? ""]
+    ? [lead.name, lead.email, lead.phone, lead.company, lead.country, lead.inquiryType, lead.subject, lead.message, lead.note, lead.check?.result?.company ?? ""]
     : [lead.name, lead.email, lead.company, lead.role, lead.country, lead.interest, lead.note];
   return fold(fields.join("\n"));
 }
@@ -90,6 +102,10 @@ export function filterLeads<T extends Lead>(leads: T[], filters: LeadFilters): T
     if (filters.type && leadType(lead) !== filters.type) return false;
     if (filters.status === "new" && lead.handledAt) return false;
     if (filters.status === "handled" && !lead.handledAt) return false;
+    if (filters.rating && "inquiryType" in lead) {
+      const tier = lead.check?.result?.tier ?? "unchecked";
+      if (tier !== filters.rating) return false;
+    }
     if (words.length) {
       const text = searchable(lead);
       if (!words.every((word) => text.includes(word))) return false;
@@ -123,12 +139,15 @@ const status = (lead: Lead) => (lead.handledAt ? "Handled" : "New");
 
 export function contactCsv(leads: ContactLead[]): string {
   return toCsv([
-    ["Received", "Name", "Email", "Phone", "Inquiry type", "Subject", "Message", "Status", "Handled on", "Note", "Company", "Sender check", "Lead score", "Lead rating", "Why", "Drafted reply"],
+    ["Received", "Name", "Email", "Phone", "Inquiry type", "Subject", "Message", "Status", "Handled on", "Note", "Company (given)", "Country (given)", "Company (found)", "Sender check", "Lead score", "Lead rating", "Why", "Next step", "Products that fit", "Drafted reply"],
     ...leads.map((l) => {
       const r = l.check?.result;
       return [
         localTime(l.createdAt), l.name, l.email, l.phone, l.inquiryType, l.subject, l.message, status(l), localTime(l.handledAt), l.note,
-        ...(r ? [r.company, VERIFICATION_LABEL[r.verification], String(r.score), TIER_LABEL[r.tier], r.reason, replyAdvised(r) ? r.replyEmail : ""] : ["", "", "", "", "", ""]),
+        l.company, l.country,
+        ...(r
+          ? [r.company, VERIFICATION_LABEL[r.verification], String(r.score), TIER_LABEL[r.tier], r.reason, r.nextStep, r.suggestedProducts.join(", "), replyAdvised(r) ? r.replyEmail : ""]
+          : ["", "", "", "", "", "", "", ""]),
       ];
     }),
   ]);

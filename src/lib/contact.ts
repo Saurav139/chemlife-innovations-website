@@ -13,7 +13,7 @@ export const INQUIRY_TYPES = [
 ] as const;
 
 /** Longest accepted value for each field, in characters. */
-export const CONTACT_LIMITS = { name: 100, email: 200, phone: 40, subject: 200, message: 5000 } as const;
+export const CONTACT_LIMITS = { name: 100, email: 200, phone: 40, company: 150, country: 80, subject: 200, message: 5000 } as const;
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -21,6 +21,9 @@ export interface ContactMessage {
   name: string;
   email: string;
   phone: string;
+  /** Optional, like the phone number: "" when not given. They tell the team, and the lead check, who is writing. */
+  company: string;
+  country: string;
   inquiryType: string;
   subject: string;
   message: string;

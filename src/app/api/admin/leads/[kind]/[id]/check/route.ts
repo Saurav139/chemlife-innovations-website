@@ -27,9 +27,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ kin
     if (!reserveCheck()) return Response.json({ error: "Today's limit for lead checks is used up. Try again tomorrow." }, { status: 429 });
 
     await setLeadCheck(number, { status: "checking" });
-    const { name, email, phone, inquiryType, subject, message } = lead;
+    const { name, email, phone, company, country, inquiryType, subject, message } = lead;
     // The team already has the message; a check they asked for is shown here, not emailed again.
-    after(() => checkAndRecord(number, { name, email, phone, inquiryType, subject, message }, { email: false }));
+    after(() => checkAndRecord(number, { name, email, phone, company, country, inquiryType, subject, message }, { email: false }));
     return Response.json({ lead: await getLead("contact", number) });
   } catch (error) {
     console.error("Leads dashboard: database error", error);

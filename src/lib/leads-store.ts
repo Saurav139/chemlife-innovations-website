@@ -2,7 +2,7 @@ import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { ContactMessage } from "@/lib/contact";
 import type { DossierRequest } from "@/lib/dossier";
 import { database, storeConfigured } from "@/lib/insights-store/db";
-import { parseResult, type LeadCheck, type LeadCheckResult } from "@/lib/leadCheck";
+import { CHECK_STALE_MS, parseResult, type LeadCheck, type LeadCheckResult } from "@/lib/leadCheck";
 import type { ContactLead, DossierLead, LeadKind } from "@/lib/leads";
 
 // Contact form messages and technical dossier downloads, kept for the leads dashboard (/admin/leads) in the same
@@ -28,6 +28,8 @@ async function createTables(pool: Pool) {
     name VARCHAR(100) NOT NULL,
     email VARCHAR(200) NOT NULL,
     phone VARCHAR(40) NOT NULL DEFAULT '',
+    company VARCHAR(150) NOT NULL DEFAULT '',
+    country VARCHAR(80) NOT NULL DEFAULT '',
     inquiry_type VARCHAR(60) NOT NULL,
     subject VARCHAR(200) NOT NULL,
     message TEXT NOT NULL,
@@ -40,16 +42,23 @@ async function createTables(pool: Pool) {
     check_result MEDIUMTEXT NULL,
     KEY by_time (created_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
-  // The lead check's columns (src/lib/leadCheck.ts), for a table made before it existed.
+  // Columns added since the table was first made: the lead check's (src/lib/leadCheck.ts), then the form's
+  // company and country.
   const [columns] = await pool.query<RowDataPacket[]>(
-    "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'contact_messages' AND COLUMN_NAME = 'check_status'",
+    "SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'contact_messages'",
   );
-  if (!columns.length) {
+  const has = (name: string) => columns.some((column) => column.name === name);
+  if (!has("check_status")) {
     await pool.query(`ALTER TABLE contact_messages
       ADD COLUMN check_status VARCHAR(10) NOT NULL DEFAULT '',
       ADD COLUMN check_at DATETIME NULL,
       ADD COLUMN check_error VARCHAR(300) NOT NULL DEFAULT '',
       ADD COLUMN check_result MEDIUMTEXT NULL`);
+  }
+  if (!has("company")) {
+    await pool.query(`ALTER TABLE contact_messages
+      ADD COLUMN company VARCHAR(150) NOT NULL DEFAULT '' AFTER phone,
+      ADD COLUMN country VARCHAR(80) NOT NULL DEFAULT '' AFTER company`);
   }
   await pool.query(`CREATE TABLE IF NOT EXISTS dossier_downloads (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -87,8 +96,8 @@ async function quietly<T>(what: string, save: (pool: Pool) => Promise<T>): Promi
 export function saveContactMessage(m: ContactMessage, at = new Date()): Promise<number | null> {
   return quietly("contact message", async (pool) => {
     const [result] = await pool.execute<ResultSetHeader>(
-      "INSERT INTO contact_messages (name, email, phone, inquiry_type, subject, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [m.name, m.email, m.phone, m.inquiryType, m.subject, m.message, at],
+      "INSERT INTO contact_messages (name, email, phone, company, country, inquiry_type, subject, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [m.name, m.email, m.phone, m.company, m.country, m.inquiryType, m.subject, m.message, at],
     );
     return result.insertId;
   });
@@ -120,6 +129,46 @@ export async function setLeadCheck(
 }
 
 const iso = (value: Date | null) => (value ? new Date(value).toISOString() : null);
+const day = (value: Date) => new Date(value).toISOString().slice(0, 10);
+
+/**
+ * What the site already knows about whoever wrote a contact message: their earlier messages and technical dossier
+ * downloads, as a few lines of text for the lead check. `companyDomain` is the email's domain when it's a company's
+ * own (not gmail and the like), to count colleagues who wrote too. "" when there's nothing.
+ */
+export async function senderHistory(id: number, email: string, companyDomain: string): Promise<string> {
+  const pool = await db();
+  const [[messages], [dossiers], [colleagues]] = await Promise.all([
+    pool.execute<RowDataPacket[]>("SELECT subject, created_at FROM contact_messages WHERE email = ? AND id <> ? ORDER BY created_at DESC LIMIT 5", [email, id]),
+    pool.execute<RowDataPacket[]>("SELECT company, interest, created_at FROM dossier_downloads WHERE email = ? ORDER BY created_at DESC LIMIT 3", [email]),
+    companyDomain
+      ? pool.execute<RowDataPacket[]>("SELECT COUNT(DISTINCT email) AS n FROM contact_messages WHERE email LIKE ? AND email <> ?", [`%@${companyDomain.replace(/[%_\\]/g, "\\$&")}`, email])
+      : Promise.resolve([[{ n: 0 }] as RowDataPacket[]]),
+  ]);
+  return [
+    ...messages.map((m) => `Earlier message from this address on ${day(m.created_at)}: "${m.subject}"`),
+    ...dossiers.map((d) => `Downloaded the technical dossier on ${day(d.created_at)}${d.company ? `, giving the company "${d.company}"` : ""}${d.interest ? `, interested in ${d.interest}` : ""}`),
+    ...(colleagues[0].n > 0 ? [`${colleagues[0].n} other address${colleagues[0].n > 1 ? "es" : ""} at ${companyDomain} ${colleagues[0].n > 1 ? "have" : "has"} written to us before`] : []),
+  ].join("\n");
+}
+
+/**
+ * Recent messages whose check never ran or was cut off (the server restarted, or the day's limit was reached), oldest
+ * first. Failed checks aren't included: the dashboard's "Check again" is for those.
+ */
+export async function missedChecks(limit: number, now = new Date()): Promise<{ id: number; form: ContactMessage }[]> {
+  const pool = await db();
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT * FROM contact_messages
+     WHERE created_at > ? AND (check_status = '' OR (check_status = 'checking' AND check_at < ?))
+     ORDER BY created_at LIMIT ${Math.max(1, Math.floor(limit))}`,
+    [new Date(now.getTime() - 3 * 86_400_000), new Date(now.getTime() - CHECK_STALE_MS)],
+  );
+  return rows.map((r) => {
+    const { name, email, phone, company, country, inquiryType, subject, message } = contactLead(r);
+    return { id: r.id, form: { name, email, phone, company, country, inquiryType, subject, message } };
+  });
+}
 
 function leadCheck(r: RowDataPacket): LeadCheck | null {
   if (!r.check_status) return null;
@@ -134,7 +183,8 @@ function leadCheck(r: RowDataPacket): LeadCheck | null {
 
 function contactLead(r: RowDataPacket): ContactLead {
   return {
-    id: r.id, name: r.name, email: r.email, phone: r.phone, inquiryType: r.inquiry_type, subject: r.subject, message: r.message,
+    id: r.id, name: r.name, email: r.email, phone: r.phone, company: r.company, country: r.country,
+    inquiryType: r.inquiry_type, subject: r.subject, message: r.message,
     createdAt: iso(r.created_at)!, handledAt: iso(r.handled_at), note: r.note, check: leadCheck(r),
   };
 }

@@ -50,6 +50,8 @@ function parseMessage(body: Record<string, unknown>): ContactMessage | null {
     name: oneLine(text(body, "name")),
     email: text(body, "email").trim(),
     phone: oneLine(text(body, "phone")),
+    company: oneLine(text(body, "company")),
+    country: oneLine(text(body, "country")),
     inquiryType: text(body, "inquiryType") || INQUIRY_TYPES[0],
     subject: oneLine(text(body, "subject")),
     message: text(body, "message").trim(),
@@ -99,7 +101,8 @@ export async function POST(request: Request) {
     const check = tries.check<ContactMessage>(text(body, "challenge"), text(body, "code").trim(), secret);
     if (!check.ok) return fail(check.error, check.status, { left: check.left });
 
-    const form = check.data.details;
+    // A code issued before the form asked for company and country has neither.
+    const form: ContactMessage = { ...check.data.details, company: check.data.details.company ?? "", country: check.data.details.country ?? "" };
     const email = [
       "New message from the contact form on chemlifeinnovations.com",
       "The visitor confirmed their email address with a code.",
@@ -107,6 +110,8 @@ export async function POST(request: Request) {
       `Name: ${form.name}`,
       `Email: ${form.email}`,
       `Phone: ${form.phone || "not given"}`,
+      `Company: ${form.company || "not given"}`,
+      `Country: ${form.country || "not given"}`,
       `Inquiry type: ${form.inquiryType}`,
       `Subject: ${form.subject}`,
       "",

@@ -34,6 +34,8 @@ const EMPTY_FORM: FormData = {
   name: "",
   email: "",
   phone: "",
+  company: "",
+  country: "",
   inquiryType: INQUIRY_TYPES[0],
   subject: "",
   message: "",
@@ -402,6 +404,42 @@ export default function ContactPage() {
                               {errors.email && (
                                 <p id="email-error" className="text-red-600 text-xs mt-1.5 font-medium">{errors.email}</p>
                               )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Company and country: optional. The wording is the dossier form's. */}
+                            <div>
+                              <label htmlFor="company" className="block text-xs font-bold text-brand-navy uppercase tracking-wider mb-2">
+                                {d.company} <span className="text-gray-aa font-normal">{t.optional}</span>
+                              </label>
+                              <input
+                                type="text"
+                                id="company"
+                                name="company"
+                                maxLength={CONTACT_LIMITS.company}
+                                autoComplete="organization"
+                                value={formData.company}
+                                onChange={handleInputChange}
+                                className="w-full bg-white border border-gray-250 rounded-xl px-4 py-3.5 text-base md:text-sm text-brand-navy focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+                                placeholder={d.companyPlaceholder}
+                              />
+                            </div>
+                            <div>
+                              <label htmlFor="country" className="block text-xs font-bold text-brand-navy uppercase tracking-wider mb-2">
+                                {d.country} <span className="text-gray-aa font-normal">{t.optional}</span>
+                              </label>
+                              <input
+                                type="text"
+                                id="country"
+                                name="country"
+                                maxLength={CONTACT_LIMITS.country}
+                                autoComplete="country-name"
+                                value={formData.country}
+                                onChange={handleInputChange}
+                                className="w-full bg-white border border-gray-250 rounded-xl px-4 py-3.5 text-base md:text-sm text-brand-navy focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+                                placeholder={d.countryPlaceholder}
+                              />
                             </div>
                           </div>
 

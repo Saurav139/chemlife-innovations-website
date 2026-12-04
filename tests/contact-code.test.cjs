@@ -21,7 +21,7 @@ function load(file) {
 
 const codes = load('src/lib/emailCode.ts');
 const secret = Buffer.from('test-secret');
-const message = { name: 'Asha', email: 'asha@example.com', phone: '', inquiryType: 'General Inquiry', subject: 'Hello', message: 'A question.\nOn two lines.' };
+const message = { name: 'Asha', email: 'asha@example.com', phone: '', company: '', country: '', inquiryType: 'General Inquiry', subject: 'Hello', message: 'A question.\nOn two lines.' };
 const wrongCode = (code) => String((Number(code) + 1) % 10000).padStart(4, '0');
 
 test('the right code hands back the message exactly as it was written', () => {

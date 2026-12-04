@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { ADMIN_COOKIE, adminConfigured, validSession } from "@/lib/admin-auth";
 import { databaseProblem, storeConfigured } from "@/lib/insights-store/db";
-import { leadCheckConfigured } from "@/lib/leadCheckRun";
+import { checkMissedLeads, leadCheckConfigured } from "@/lib/leadCheckRun";
 import { listLeads } from "@/lib/leads-store";
 import AdminLogin from "../insights/AdminLogin";
 import LeadsDashboard from "./LeadsDashboard";
@@ -43,7 +44,10 @@ export default async function LeadsPage() {
   }
 
   try {
-    return <LeadsDashboard initial={await listLeads()} checkAvailable={leadCheckConfigured()} />;
+    const leads = await listLeads();
+    // Any message whose check was lost (a restart, the day's limit) is checked now, after the page is sent.
+    after(checkMissedLeads);
+    return <LeadsDashboard initial={leads} checkAvailable={leadCheckConfigured()} />;
   } catch (error) {
     console.error("Leads dashboard: database error", error);
     const problem = databaseProblem(error);

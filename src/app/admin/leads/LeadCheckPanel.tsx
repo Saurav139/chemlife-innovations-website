@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { productPath } from "@/lib/catalog";
-import { TIER_LABEL, VERIFICATION_LABEL, checkInProgress, replyAdvised, type Tier, type Verification } from "@/lib/leadCheck";
+import { CONFIDENCE_LABEL, TIER_LABEL, VERIFICATION_LABEL, checkInProgress, replyAdvised, type Tier, type Verification } from "@/lib/leadCheck";
 import type { ContactLead } from "@/lib/leads";
 
 // The lead check on a contact message's card: who the sender is, how good a lead it is, and the reply Claude
@@ -37,6 +37,15 @@ export default function LeadCheckPanel({ lead, available, onCheck, onRefresh }: 
   const [open, setOpen] = useState(false);
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // A new message is checked in the background, and a missed check is made up when this page opens: look once
+  // more shortly after, so the spinner appears without a reload.
+  const waiting = !check && available && Date.now() - Date.parse(lead.createdAt) < 3 * 86_400_000;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(onRefresh, 6000);
+    return () => clearTimeout(timer);
+  }, [waiting, onRefresh]);
 
   // While a check runs, ask for the message again every few seconds.
   useEffect(() => {
@@ -97,6 +106,13 @@ export default function LeadCheckPanel({ lead, available, onCheck, onRefresh }: 
         </span>
       </div>
 
+      {result?.nextStep && !running && (
+        <p className="mt-1.5 text-[15px] leading-snug text-slate-800 break-words">
+          <span className="font-bold">Next step: </span>
+          {result.nextStep}
+        </p>
+      )}
+
       {(check?.status === "failed" || stalled) && (
         <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {stalled ? "The check was interrupted. Start it again." : `The check didn't finish. ${check.error}`}
@@ -108,8 +124,27 @@ export default function LeadCheckPanel({ lead, available, onCheck, onRefresh }: 
           <div className="space-y-3 min-w-0">
             <Block title="What was checked" text={result.verificationNotes} />
             <Block title="Why this score" text={result.reason} />
+            {result.confidence && (
+              <p className="text-sm text-slate-600">
+                <span className="font-semibold">How well supported: </span>
+                {CONFIDENCE_LABEL[result.confidence]}
+              </p>
+            )}
             <Block title="Company" text={result.companySummary} />
             <Block title="Recent news" text={result.recentNews} />
+            {result.sources.length > 0 && (
+              <div>
+                <h4 className={HEADING}>Sources</h4>
+                <ul className="mt-1 space-y-1 text-sm">
+                  {result.sources.map((source) => (
+                    <li key={source.url} className="break-words">
+                      <a href={source.url} target="_blank" rel="noreferrer noopener" className="font-semibold text-teal-aa hover:underline">{source.title}</a>
+                      <span className="text-slate-500"> · {host(source.url)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <div className="space-y-3 min-w-0">
             {result.suggestedProducts.length > 0 && (
@@ -138,6 +173,12 @@ export default function LeadCheckPanel({ lead, available, onCheck, onRefresh }: 
               <h4 className={HEADING}>{reply ? "Drafted reply" : "Reply"}</h4>
               {reply && <p className="mt-1 font-bold break-words">Subject: {result.replySubject}</p>}
               <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-700">{result.replyEmail}</p>
+              {reply && result.replyEnglish && (
+                <details className="mt-2 rounded-lg bg-slate-50 px-3 py-2">
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-700">The draft in English</summary>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-700">{result.replyEnglish}</p>
+                </details>
+              )}
               {reply && (
                 <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-100 pt-2">
                   <button type="button" onClick={copy} className={LINK}>{copied ? "Copied" : "Copy reply"}</button>
@@ -159,6 +200,14 @@ export default function LeadCheckPanel({ lead, available, onCheck, onRefresh }: 
       )}
     </section>
   );
+}
+
+function host(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }
 
 function Block({ title, text }: { title: string; text: string }) {

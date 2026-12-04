@@ -25,7 +25,7 @@ function load(file) {
 const leads = load('src/lib/leads.ts');
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).toISOString();
 const contact = (over) => ({
-  id: 1, name: 'Asha Rao', email: 'asha@example.com', phone: '', inquiryType: 'General Inquiry', subject: 'Samples',
+  id: 1, name: 'Asha Rao', email: 'asha@example.com', phone: '', company: '', country: '', inquiryType: 'General Inquiry', subject: 'Samples',
   message: 'Please send samples.', createdAt: at(2026, 11, 10), handledAt: null, note: '', ...over,
 });
 
@@ -64,14 +64,23 @@ test('CSV quotes commas, quotes and line breaks, and defuses spreadsheet formula
 test('the CSV carries the lead check, and a "no reply" draft stays out of it', () => {
   const result = {
     verification: 'verified', verificationNotes: '', company: 'Asha Feeds', score: 8, tier: 'warm', reason: 'Feed mill.',
-    companySummary: '', recentNews: '', talkingPoints: [], suggestedProducts: [], replySubject: 'Re: Samples', replyEmail: 'Hi Asha',
+    companySummary: '', recentNews: '', talkingPoints: [], suggestedProducts: ['MaxDmold', 'SynDmold'], confidence: null, nextStep: 'Call.', sources: [], replyEnglish: '', replySubject: 'Re: Samples', replyEmail: 'Hi Asha',
   };
   const checked = (over) => contact({ check: { status: 'done', at: at(2026, 11, 10), error: '', result: { ...result, ...over } } });
   const [header, good, spam, unchecked] = leads.contactCsv([checked(), checked({ verification: 'spam', replyEmail: 'No reply recommended.' }), contact({ check: null })]).split('\r\n');
-  assert.ok(header.endsWith('Company,Sender check,Lead score,Lead rating,Why,Drafted reply'));
-  assert.ok(good.endsWith('Asha Feeds,Verified,8,Warm,Feed mill.,Hi Asha'));
-  assert.ok(spam.endsWith('Asha Feeds,Spam,8,Warm,Feed mill.,'));
-  assert.ok(unchecked.endsWith(',,,,,,'));
+  assert.ok(header.endsWith('Company (given),Country (given),Company (found),Sender check,Lead score,Lead rating,Why,Next step,Products that fit,Drafted reply'));
+  assert.ok(good.endsWith(',,Asha Feeds,Verified,8,Warm,Feed mill.,Call.,"MaxDmold, SynDmold",Hi Asha'));
+  assert.ok(spam.endsWith('Asha Feeds,Spam,8,Warm,Feed mill.,Call.,"MaxDmold, SynDmold",'));
+  assert.ok(unchecked.endsWith(',,,,,,,,,,'));
+});
+
+test('messages filter by lead rating and sort best first', () => {
+  const rated = (id, tier, score) => contact({ id, check: { status: 'done', at: at(2026, 11, 10), error: '', result: { tier, score } } });
+  const list = [rated(1, 'cold', 4), rated(2, 'hot', 9), contact({ id: 3, check: null }), rated(4, 'hot', 10), contact({ id: 5, check: { status: 'failed', at: at(2026, 11, 10), error: 'x', result: null } })];
+  const ids = (rating) => leads.filterLeads(list, { ...leads.NO_FILTERS, rating }).map((l) => l.id);
+  assert.deepEqual(ids('hot'), [2, 4]);
+  assert.deepEqual(ids('unchecked'), [3, 5]);
+  assert.deepEqual(leads.byScore(list).map((l) => l.id), [4, 2, 1, 3, 5]);
 });
 
 test('the dashboard accepts only a true/false tick and a short note', () => {

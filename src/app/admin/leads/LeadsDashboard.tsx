@@ -2,9 +2,10 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { INQUIRY_TYPES } from "@/lib/contact";
+import { TIERS, TIER_LABEL } from "@/lib/leadCheck";
 import { DOSSIER_INTERESTS, sheetsInterest } from "@/lib/dossier";
 import {
-  NO_FILTERS, NOTE_LIMIT, contactCsv, dossierCsv, filterLeads, leadType, localTime,
+  NO_FILTERS, NOTE_LIMIT, byScore, contactCsv, dossierCsv, filterLeads, leadType, localTime,
   type ContactLead, type DossierLead, type Lead, type LeadFilters, type LeadKind,
 } from "@/lib/leads";
 import { PRODUCT_DATA } from "@/lib/productData";
@@ -77,7 +78,31 @@ export default function LeadsDashboard({ initial, checkAvailable }: { initial: D
 
   const current = TABS.find((t) => t.id === tab)!;
   const all: Lead[] = data[tab];
-  const shown = useMemo(() => filterLeads(all, filters), [all, filters]);
+  const [bestFirst, setBestFirst] = useState(false);
+  const shown = useMemo(() => {
+    const kept = filterLeads(all, filters);
+    return bestFirst && tab === "contact" ? byScore(kept) : kept;
+  }, [all, filters, bestFirst, tab]);
+  const hasChecks = useMemo(() => data.contact.some((lead) => lead.check), [data.contact]);
+
+  // What else each sender has done on the site: other messages from the same address, and dossier downloads.
+  const history = useMemo(() => {
+    const count = (leads: Lead[]) => {
+      const seen = new Map<string, number>();
+      for (const lead of leads) seen.set(lead.email.toLowerCase(), (seen.get(lead.email.toLowerCase()) ?? 0) + 1);
+      return seen;
+    };
+    return { contact: count(data.contact), dossier: count(data.dossier) };
+  }, [data]);
+  function also(lead: Lead): string {
+    const address = lead.email.toLowerCase();
+    const messages = (history.contact.get(address) ?? 0) - (tab === "contact" ? 1 : 0);
+    const downloads = (history.dossier.get(address) ?? 0) - (tab === "dossier" ? 1 : 0);
+    return [
+      messages > 0 && `${messages} ${tab === "contact" ? "other " : ""}message${messages > 1 ? "s" : ""} from this address`,
+      downloads > 0 && (tab === "contact" ? "downloaded the technical dossier" : `${downloads} other download${downloads > 1 ? "s" : ""}`),
+    ].filter(Boolean).join(" · ");
+  }
   const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
 
   const stats = useMemo(() => {
@@ -98,8 +123,8 @@ export default function LeadsDashboard({ initial, checkAvailable }: { initial: D
 
   function switchTab(id: LeadKind) {
     setTab(id);
-    // The two lists have different types; the other filters carry over.
-    setFilters((f) => ({ ...f, type: "" }));
+    // The two lists have different types, and only messages are rated; the other filters carry over.
+    setFilters((f) => ({ ...f, type: "", rating: "" }));
   }
 
   const replace = useCallback((kind: LeadKind, lead: Lead) => {
@@ -213,7 +238,7 @@ export default function LeadsDashboard({ initial, checkAvailable }: { initial: D
           })}
         </div>
 
-        <section aria-label="Filters" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr_0.9fr]">
+        <section aria-label="Filters" className={`mt-5 grid grid-cols-2 gap-3 ${tab === "contact" && hasChecks ? "lg:grid-cols-[1.5fr_1fr_1fr_1.2fr_0.9fr_1fr]" : "lg:grid-cols-[1.6fr_1fr_1fr_1.2fr_0.9fr]"}`}>
           <label className="block col-span-2 lg:col-span-1">
             <span className={LABEL}>Search</span>
             <input
@@ -249,6 +274,18 @@ export default function LeadsDashboard({ initial, checkAvailable }: { initial: D
               <option value="handled">Handled</option>
             </select>
           </label>
+          {tab === "contact" && hasChecks && (
+            <label className="block">
+              <span className={LABEL}>Lead rating</span>
+              <select value={filters.rating} onChange={(e) => set("rating", e.target.value as LeadFilters["rating"])} className={FIELD}>
+                <option value="">All</option>
+                {TIERS.map((tier) => (
+                  <option key={tier} value={tier}>{TIER_LABEL[tier]}</option>
+                ))}
+                <option value="unchecked">Not checked</option>
+              </select>
+            </label>
+          )}
         </section>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -260,9 +297,17 @@ export default function LeadsDashboard({ initial, checkAvailable }: { initial: D
               </button>
             )}
           </p>
-          <button type="button" onClick={exportCsv} disabled={!shown.length} className={BTN_SECONDARY}>
-            Export CSV{filtered ? ` (${shown.length})` : ""}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {tab === "contact" && hasChecks && (
+              <label className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold cursor-pointer">
+                <input type="checkbox" className="h-5 w-5 accent-teal-aa cursor-pointer" checked={bestFirst} onChange={(e) => setBestFirst(e.target.checked)} />
+                Best leads first
+              </label>
+            )}
+            <button type="button" onClick={exportCsv} disabled={!shown.length} className={BTN_SECONDARY}>
+              Export CSV{filtered ? ` (${shown.length})` : ""}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -277,6 +322,7 @@ export default function LeadsDashboard({ initial, checkAvailable }: { initial: D
               key={`${tab}-${lead.id}`}
               kind={tab}
               lead={lead}
+              also={also(lead)}
               onChange={(changes) => change(tab, lead, changes)}
               onDelete={() => remove(tab, lead)}
               checkAvailable={checkAvailable}
@@ -305,9 +351,11 @@ function Stat({ label, value, sub }: { label: string; value: number; sub: string
   );
 }
 
-function LeadCard({ kind, lead, onChange, onDelete, checkAvailable, onCheck, onRefresh }: {
+function LeadCard({ kind, lead, also, onChange, onDelete, checkAvailable, onCheck, onRefresh }: {
   kind: LeadKind;
   lead: Lead;
+  /** What else this sender has done on the site, or "". */
+  also: string;
   onChange: (changes: { handled?: boolean; note?: string }) => Promise<boolean>;
   onDelete: () => void;
   checkAvailable: boolean;
@@ -319,7 +367,7 @@ function LeadCard({ kind, lead, onChange, onDelete, checkAvailable, onCheck, onR
   const [note, setNote] = useState(lead.note);
   const [expanded, setExpanded] = useState(false);
   const contact = "inquiryType" in lead ? lead : null;
-  const dossier = "company" in lead ? lead : null;
+  const dossier = "inquiryType" in lead ? null : lead;
   const type = leadType(lead);
   const { id } = lead;
   const refreshThis = useCallback(() => onRefresh(id), [onRefresh, id]);
@@ -342,9 +390,9 @@ function LeadCard({ kind, lead, onChange, onDelete, checkAvailable, onCheck, onR
             {!lead.handledAt && <span className="rounded-full bg-brand-orange-aa px-2 py-0.5 text-xs font-bold text-white">New</span>}
             {type && <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-aa">{type}</span>}
           </p>
-          {dossier && (
+          {(dossier || contact?.company || contact?.country) && (
             <p className="mt-0.5 text-[15px] text-slate-700">
-              {[dossier.role, dossier.company, dossier.country].filter(Boolean).join(" · ")}
+              {(dossier ? [dossier.role, dossier.company, dossier.country] : [contact!.company, contact!.country]).filter(Boolean).join(" · ")}
             </p>
           )}
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -352,6 +400,7 @@ function LeadCard({ kind, lead, onChange, onDelete, checkAvailable, onCheck, onR
             {dossier && <span className="text-slate-500">email confirmed with the code</span>}
             {contact?.phone && <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className="font-semibold text-teal-aa hover:underline">{contact.phone}</a>}
           </p>
+          {also && <p className="mt-1 text-sm font-semibold text-amber-900">Also: {also}</p>}
         </div>
         <p className="text-sm text-slate-500 text-right">
           <time dateTime={lead.createdAt}>{when(lead.createdAt)}</time>
